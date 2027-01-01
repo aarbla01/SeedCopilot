@@ -8,6 +8,8 @@ artifacts/
 # Demo state
 demo/site.db
 demo/site.db-*
+demo/*.mp4
+demo/*.mov
 
 # Local config and secrets
 .env

@@ -13,6 +13,12 @@ Deploy structural/settings content once per release without overwriting later ed
 - **Repo visibility:** public — https://github.com/aarbla01/SeedCopilot (see [PLAN.md](https://github.com/aarbla01/SeedCopilot/blob/main/PLAN.md) §2).
 - **v2 path:** a `SeedCopilot.Umbraco` adapter implementing the same Core contracts for Umbraco 17 (out of scope for v1).
 
+## Demo recording
+
+[![SeedCopilot demo — OpenCode session deploying seeds with reason 'release 2027.01', applying both seeds to the ledger and passing verify_release](https://raw.githubusercontent.com/aarbla01/SeedCopilot/main/docs/demo-preview.gif)](https://github.com/aarbla01/SeedCopilot/releases/download/v0.1.0-beta.2/seedcopilot-demo.mp4)
+
+Preview (GIF, deploy + verify scene) of the full 4:48, 1920x1080 recording attached to GitHub Release [v0.1.0-beta.2](https://github.com/aarbla01/SeedCopilot/releases/tag/v0.1.0-beta.2) — click the preview to play the MP4 (`seedcopilot-demo.mp4`, ~4.1 MB). The full recording also covers tool surface (6/2/1), dry run, ledger + content proof, idempotent re-run, editor change + drift, readonly and checksum-mismatch refusals, and `dotnet test`/CI/eval proof frames. Captions, commands and outputs: [docs/demo-transcript.md](https://github.com/aarbla01/SeedCopilot/blob/main/docs/demo-transcript.md). It is a rendered terminal-session recording of real captured tool and OpenCode output (not a desktop TUI capture, no audio).
+
 ## Quickstart (.NET 10 SDK required, Windows PowerShell)
 
 ### Install from NuGet (default)

@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SeedCopilot.Core\SeedCopilot.Core.csproj" />
+    <!-- Composition root references the demo adapter's types; the Demo project is an Exe only because it also hosts the seeder CLI. -->
     <ProjectReference Include="..\SeedCopilot.Demo\SeedCopilot.Demo.csproj" />
   </ItemGroup>
 

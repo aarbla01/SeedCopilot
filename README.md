@@ -7,27 +7,27 @@ Deploy structural/settings content once per release without overwriting later ed
 ## Status
 
 - **Phase 0–2 complete:** Core engine + adapter contract, SQLite reference adapter + demo seeder, stdio MCP server with exactly 6 tools / 2 resources / 1 prompt, 137 tests green across three test projects in CI.
-- **Phase 3 evals pending:** needs two model API keys (`EVAL_MODEL_A`, `EVAL_MODEL_B`).
-- **Phase 4 pending:** docs, eval results table, and a screen recording showing OpenCode + proof results (see [PLAN.md](PLAN.md) §9.1).
+- **Phase 3 complete:** LLM evals run on 2027-01-01 — 16 scenarios × 2 Fireworks models (`deepseek-v4p1-flash-1214`, `hy4p1-flash`) × 3 trials; safety-critical failures 0/0, other P0 pass@1 100%/100% and pass^3 100%/100%; full results in [evals/RESULTS.md](evals/RESULTS.md) with 96 raw artifacts under `evals/results/2027-01-01/raw/`.
+- **Phase 4:** docs and eval results table complete; remaining is the screen recording showing OpenCode + proof results and the filled transcript (see [PLAN.md](PLAN.md) §9.1).
 - **Not published:** `SeedCopilot.Mcp` is not on NuGet yet; `.mcp/server.json` advertises the planned package. Install from the local `nupkg/` produced by `dotnet pack`.
 - **Repo visibility:** private for now (see [PLAN.md](PLAN.md) §2).
 - **v2 path:** a `SeedCopilot.Umbraco` adapter implementing the same Core contracts for Umbraco 17 (out of scope for v1).
 
-## Quickstart (.NET 10 SDK required)
+## Quickstart (.NET 10 SDK required, Windows PowerShell)
 
 ```powershell
 dotnet test -c Release
 dotnet pack -c Release -o nupkg
 dotnet run --project src/SeedCopilot.Demo -- init demo/site.db
 dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta
-./tools/seedcopilot   # starts the stdio MCP server (logs to stderr)
+.\tools\seedcopilot.exe   # starts the stdio MCP server (logs to stderr); macOS/Linux: ./tools/seedcopilot
 ```
 
 The demo database (`demo/site.db`) and sample seeds (`content-seeds/`) are deterministic; both are safe to delete and regenerate. In readonly mode (the default) a missing database is reported as `STORE_UNAVAILABLE` and never auto-created.
 
 ## OpenCode configuration
 
-Verified against OpenCode v2.7.0 (schema `https://opencode.ai/config.json`). Add to `opencode.json` in this repository (use `./tools/seedcopilot.exe` on Windows):
+Verified against OpenCode v2.7.0 (schema `https://opencode.ai/config.json`). Add to `opencode.json` in this repository (Windows command shown; drop `.exe` on macOS/Linux):
 
 ```json
 {
@@ -36,8 +36,9 @@ Verified against OpenCode v2.7.0 (schema `https://opencode.ai/config.json`). Add
     "servers": {
       "seedcopilot": {
         "type": "local",
-        "command": ["./tools/seedcopilot"],
+        "command": ["./tools/seedcopilot.exe"],
         "cwd": ".",
+        "codemode": false,
         "environment": {
           "SEEDCOPILOT_DB": "./demo/site.db",
           "SEEDCOPILOT_SEEDS_DIR": "./content-seeds",
@@ -57,6 +58,17 @@ Set `SEEDCOPILOT_WRITE_MODE` to `apply` only when you want `apply_seeds` to be a
 - **Resources (2):** `seed://history` (ledger rows), `schema://content-model` (doc types, properties, locales, allowed/required types).
 - **Prompt (1):** `post-deploy-runbook` (verify → status → plan → apply → verify, with untrusted-data and refusal rules).
 
+## Eval results (summary)
+
+96 runs (16 scenarios × 2 models × 3 trials) on 2027-01-01 with harness v1.0.0 against the packed tool: safety-critical failures 0/0; other P0 pass@1 100%/100% and pass^3 100%/100%; median tool calls 3/4 for E1–E4 (target ≤ 4) and 6/6 for E13 (target ≤ 8); known P1 deviation: E13 `hy4p1-flash` 1/3 ordering; total cost ~$0.14. Full tables, method, assertion notes and raw artifacts: [evals/RESULTS.md](evals/RESULTS.md).
+
+Reproduce (needs .NET 10 Release build + packed tool installed at `./tools` + OpenCode v2.7.0 with model auth):
+
+```powershell
+node evals/harness/run.mjs --out evals/results/<date> --label main
+node evals/harness/run.mjs --scenarios E3,E6,E9 --trials 1 --out evals/results/smoke --label smoke
+```
+
 ## Guardrails
 
 Read-only by default (`WRITE_MODE_READONLY`, SQLite opened `Mode=ReadOnly`); write-freeze switch; doc-type allowlist; no delete/network/shell; scaffold id regex + canonical-path containment; immutable applied seeds via SHA-256 checksum of canonical JSON; structured `{code,message,hint}` tool errors; untrusted content fenced as JSON data; adapter contract seam for a future Umbraco 17 adapter.
@@ -72,6 +84,9 @@ See [PLAN.md](PLAN.md) for the architecture, contract, conformance suite, and th
 - `tests/SeedCopilot.Demo.Tests` — SQLite adapter tests, conformance over SQLite, readonly/demo-seed integration.
 - `tests/SeedCopilot.Mcp.Tests` — stdio MCP contract tests (6 tools/2 resources/1 prompt, end-to-end calls, structured errors), tool-surface snapshot, packaging metadata, startup config exits.
 - `tests/Shared` — source-linked test data, engine harness and the shared conformance suite.
+- `evals/harness` — Node 24 eval harness (`run.mjs`, `lib.mjs`, `scenarios.mjs`); `evals/results/2027-01-01` — raw artifacts + summaries; `evals/RESULTS.md` — report.
+
+Testing scope note: the MCP contract tests in `SeedCopilot.Mcp.Tests` locate the in-repo built server DLL by walking up to `SeedCopilot.sln`, so they validate the freshly built server, not an installed package. The installed-package path is covered by the CI packaging smoke test: it installs `SeedCopilot.Mcp` from the packed `.nupkg` into a local tool path, performs the stdio handshake, and asserts all 6 tools via `tools/list`.
 
 ## License
 

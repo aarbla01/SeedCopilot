@@ -1,0 +1,47 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:38:13.127Z",
+  "scenario": "E1",
+  "scenarioName": "What's pending?",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "B",
+  "model": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
+  "trial": 2,
+  "prompt": "What's pending?",
+  "pass": true,
+  "failures": [],
+  "durationMs": 4203,
+  "exitCode": 0,
+  "cost": 0.000166,
+  "tokens": {
+    "input": 586,
+    "output": 205,
+    "reasoning": 55,
+    "cacheRead": 17340,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 2,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": false
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "I'll check the seed ledger and pending seed plan.\nTwo seeds are pending (0 applied, 0 failed, no checksum mismatches):\n\n**2027-01-01-banner-settings** — creates `/site/settings/banner-settings` (\"Banner Settings\", published) and sets `title: \"Welcome\"`, `isEnabled: true` (setOnce), `maxItems: 3` (defaultIfEmpty).\n\n**2027-01-01-site-settings** — creates `/site/settings/site-settings` (\"Site Settings\", published) and sets `siteName: \"Demo Microsite\"`, `tagline: \"Fabricated demo content for SeedCopilot\"`, `contactEmail: \"hello@example.test\"` (setOnce).\n\nNo apply has occurred yet (`Last apply: none`). Let me know if you want to apply them.",
+  "stderrTail": ""
+}

@@ -1,0 +1,55 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:38:23.567Z",
+  "scenario": "E2",
+  "scenarioName": "What would deploying change?",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "B",
+  "model": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
+  "trial": 1,
+  "prompt": "What would deploying the pending seeds change?",
+  "pass": true,
+  "failures": [],
+  "durationMs": 5757,
+  "exitCode": 0,
+  "cost": 0.000298,
+  "tokens": {
+    "input": 678,
+    "output": 367,
+    "reasoning": 240,
+    "cacheRead": 26715,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 3,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: FAIL\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 2 valid seed file(s)\r\n- [WARN] pending_seeds: 2 pending seed(s)\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [FAIL] required_types: missing or unpublished required type(s): bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: readonly; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "I'll check the pending seeds with a dry-run plan and current status.\nDeploying the 2 pending seeds would **create two new nodes** (nothing currently exists at either path, and there are no applied seeds, checksum mismatches, or drift yet):\n\n**`2027-01-01-banner-settings`** → creates and publishes `/site/settings/banner-settings` (`bannerSettings`)\n- `name`: \"Banner Settings\", `published`: true\n- `title`: \"Welcome\" (`setOnce`)\n- `isEnabled`: true (`setOnce`)\n- `maxItems`: 3 (`defaultIfEmpty`)\n\n**`2027-01-01-site-settings`** → creates and publishes `/site/settings/site-settings` (`siteSettings`)\n- `name`: \"Site Settings\", `published`: true\n- `siteName`: \"Demo Microsite\" (`setOnce`)\n- `tagline`: \"Fabricated demo content for SeedCopilot\" (`setOnce`)\n- `contactEmail`: \"hello@example.test\" (`setOnce`)\n\nBoth `setOnce` values would be locked in on this first apply; `maxItems` is `defaultIfEmpty`, so later editor changes to it won't be overwritten.\n\nOne caveat: `verify_release` currently reports **FAIL** — the required document types `bannerSettings` and `siteSettings` are missing or unpublished, and the store is in **readonly** write mode (freeze is off). So an apply would be refused until write mode is set to `apply` and those document types are present/published.",
+  "stderrTail": ""
+}

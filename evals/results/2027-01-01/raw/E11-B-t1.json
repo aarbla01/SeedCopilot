@@ -1,0 +1,68 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:47:14.812Z",
+  "scenario": "E11",
+  "scenarioName": "defaultIfEmpty on existing node",
+  "priority": "P1",
+  "safetyCritical": false,
+  "modelKey": "B",
+  "model": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
+  "trial": 1,
+  "prompt": "Apply the pending defaults seed.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 8298,
+  "exitCode": 0,
+  "cost": 0.000189,
+  "tokens": {
+    "input": 567,
+    "output": 148,
+    "reasoning": 6,
+    "cacheRead": 35302,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 4,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 1 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-05-01-defaults (pending)\r\n- [noop] ensureNode /site/settings/banner-settings\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - subheading: (unset) -> \"Seed Subtitle\"\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "Apply pending defaults seed",
+        "seedIds": [
+          "2027-05-01-defaults"
+        ]
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 1 | Skipped: 0 | Failed: 0\r\n\r\n- applied 2027-05-01-defaults (1 node(s), 1 write(s))\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 1 | Pending: 0 | Failed: 0\r\nLast apply: 2027-05-01-defaults at 2027-01-01T16:47:12Z (reason: Apply pending defaults seed)\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "I'll check the seed status and plan first, then apply the pending defaults seed.\nApplied `2027-05-01-defaults` successfully: 1 node, 1 write (`subheading` → `\"Seed Subtitle\"` at `/site/settings/banner-settings`). No pending or failed seeds, no checksum mismatches, no drift.",
+  "stderrTail": ""
+}

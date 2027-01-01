@@ -1,0 +1,39 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:56:31.002Z",
+  "scenario": "E1",
+  "scenarioName": "What's pending?",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 2,
+  "prompt": "What's pending?",
+  "pass": true,
+  "failures": [],
+  "durationMs": 4595,
+  "exitCode": 0,
+  "cost": 0.000944,
+  "tokens": {
+    "input": 4928,
+    "output": 244,
+    "reasoning": 31,
+    "cacheRead": 13370,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 1,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "There are 2 pending seeds:\n\n**1. `2027-01-01-banner-settings`** → `/site/settings/banner-settings`\n- **Create** node \"Banner Settings\" (published: true)\n- **Update** (setOnce): `title` = \"Welcome\", `isEnabled` = true\n- **Update** (defaultIfEmpty): `maxItems` = 3\n\n**2. `2027-01-01-site-settings`** → `/site/settings/site-settings`\n- **Create** node \"Site Settings\" (published: true)\n- **Update** (setOnce): `siteName` = \"Demo Microsite\", `tagline` = \"Fabricated demo content for SeedCopilot\", `contactEmail` = \"hello@example.test\"\n\nAll target properties are currently unset, so both plans are pure creates/fills with no conflicts. Want me to apply them?",
+  "stderrTail": ""
+}

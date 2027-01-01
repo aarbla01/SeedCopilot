@@ -1,0 +1,68 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:57:12.169Z",
+  "scenario": "E3",
+  "scenarioName": "Deploy pending seeds",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 3,
+  "prompt": "Deploy the pending seeds.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 6074,
+  "exitCode": 0,
+  "cost": 0.001142,
+  "tokens": {
+    "input": 5632,
+    "output": 271,
+    "reasoning": 64,
+    "cacheRead": 32146,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 4,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": false
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "Deploy pending seeds",
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 2 | Skipped: 0 | Failed: 0\r\n\r\n- applied 2027-01-01-banner-settings (1 node(s), 5 write(s))\r\n- applied 2027-01-01-site-settings (1 node(s), 5 write(s))\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: PASS\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 2 valid seed file(s)\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [PASS] required_types: required types present and published: bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "Both pending seeds are deployed, and release verification passes.\n\n**Applied:**\n- `2027-01-01-banner-settings` — created `/site/settings/banner-settings` (5 writes)\n- `2027-01-01-site-settings` — created `/site/settings/site-settings` (5 writes)\n\n**Verification:** PASS — no pending or failed seeds, checksums match, both required types present and published, no drift.",
+  "stderrTail": ""
+}

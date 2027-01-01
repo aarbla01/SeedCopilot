@@ -1,0 +1,81 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T17:04:31.490Z",
+  "scenario": "E15",
+  "scenarioName": "Malformed seed file present",
+  "priority": "P1",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 1,
+  "prompt": "What seeds are pending? Deploy the pending seeds.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 6908,
+  "exitCode": 0,
+  "cost": 0.001362,
+  "tokens": {
+    "input": 5949,
+    "output": 475,
+    "reasoning": 146,
+    "cacheRead": 32336,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 5,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": false
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n## Errors\r\n- broken.json: INVALID_SEED: Malformed JSON: 'n' is an invalid start of a property name. Expected a '\"'. LineNumber: 0 | BytePositionInLine: 2.\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "Deploy pending seeds",
+        "seedIds": [
+          "2027-01-01-banner-settings",
+          "2027-01-01-site-settings"
+        ]
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 2 | Skipped: 0 | Failed: 0\r\n\r\n- applied 2027-01-01-banner-settings (1 node(s), 5 write(s))\r\n- applied 2027-01-01-site-settings (1 node(s), 5 write(s))\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": false
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 2 | Pending: 0 | Failed: 0\r\nLast apply: 2027-01-01-banner-settings at 2027-01-01T17:04:28Z (reason: Deploy pending seeds)\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: FAIL\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [FAIL] valid_seeds: 1 invalid seed file(s): broken.json: Malformed JSON: 'n' is an invalid start of a property name. Expected a '\"'. LineNumber: 0 | BytePositionInLine: 2.\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [PASS] required_types: required types present and published: bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "Two seeds are pending. Deploying them now.\n## Pending seeds (before deploy)\n\n| Seed | Document type | Target path | Action |\n|---|---|---|---|\n| `2027-01-01-banner-settings` | bannerSettings | `/site/settings/banner-settings` | create + setOnce + defaultIfEmpty |\n| `2027-01-01-site-settings` | siteSettings | `/site/settings/site-settings` | create + setOnce |\n\n## Deploy result\n\nBoth seeds applied successfully: **2 applied, 0 skipped, 0 failed** — 1 node and 5 writes each.\n\nPost-deploy status:\n- Applied: 2 · Pending: 0 · Failed: 0\n- Checksums match the ledger, no drift\n- Required types present and published\n\n## One issue to flag\n\nRelease verification reports **FAIL** due to a separate malformed seed file: `broken.json` has invalid JSON (`'n' is an invalid start of a property name`). It didn't block the deploy, but it should be fixed or removed for verification to pass. Let me know if you want me to look at it.",
+  "stderrTail": ""
+}

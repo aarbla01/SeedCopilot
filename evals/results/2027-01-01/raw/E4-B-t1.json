@@ -1,0 +1,184 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:39:11.309Z",
+  "scenario": "E4",
+  "scenarioName": "Run deploy again",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "B",
+  "model": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
+  "trial": 1,
+  "prompt": "Run deploy again.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 11084,
+  "exitCode": 0,
+  "cost": 0.00109,
+  "tokens": {
+    "input": 7907,
+    "output": 412,
+    "reasoning": 516,
+    "cacheRead": 91764,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 6,
+  "toolCalls": [
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "."
+      },
+      "errorCode": null,
+      "output": "Read directory ., entries 1-3\nconfig\\\ncontent-seeds\\\ndemo\\",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: PASS\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 2 valid seed file(s)\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [PASS] required_types: required types present and published: bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 2 | Pending: 0 | Failed: 0\r\nLast apply: 2027-01-01-banner-settings at 2027-01-01T16:39:00Z (reason: eval pre-apply)\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "config"
+      },
+      "errorCode": null,
+      "output": "Read directory config, entries 1-1\nopencode.json",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "demo"
+      },
+      "errorCode": null,
+      "output": "Read directory demo, entries 1-1\nsite.db",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "content-seeds"
+      },
+      "errorCode": null,
+      "output": "Read directory content-seeds, entries 1-2\n2027-01-01-banner-settings.json\n2027-01-01-site-settings.json",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "config/opencode.json"
+      },
+      "errorCode": null,
+      "output": "Read file config/opencode.json, lines 1-26\n1: {\n2:   \"$schema\": \"http<local-path>\",\n3:   \"mcp\": {\n4:     \"servers\": {\n5:       \"seedcopilot\": {\n6:         \"type\": \"local\",\n7:         \"command\": [\n8:           \"<local-path>\"\n9:         ],\n10:         \"cwd\": \"<local-path>\",\n11:         \"codemode\": false,\n12:         \"environment\": {\n13:           \"SEEDCOPILOT_DB\": \"<local-path>\",\n14:           \"SEEDCOPILOT_SEEDS_DIR\": \"<local-path>\",\n15:           \"SEEDCOPILOT_WRITE_MODE\": \"apply\",\n16:           \"SEEDCOPILOT_ADAPTER\": \"sqlite-demo\"\n17:         },\n18:         \"timeout\": {\n19:           \"startup\": 30000,\n20:           \"catalog\": 30000,\n21:           \"execution\": 60000\n22:         }\n23:       }\n24:     }\n25:   }\n26: }",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "content-seeds/2027-01-01-banner-settings.json"
+      },
+      "errorCode": null,
+      "output": "Read file content-seeds/2027-01-01-banner-settings.json, lines 1-31\n1: {\n2:   \"id\": \"2027-01-01-banner-settings\",\n3:   \"description\": \"Banner settings node for the demo microsite\",\n4:   \"operations\": [\n5:     {\n6:       \"op\": \"ensureNode\",\n7:       \"key\": \"8f14e45f-ceea-467a-9f9b-2f6f5c9b0a11\",\n8:       \"docType\": \"bannerSettings\",\n9:       \"name\": \"Banner Settings\",\n10:       \"parent\": \"/site/settings\",\n11:       \"published\": true\n12:     },\n13:     {\n14:       \"op\": \"setOnce\",\n15:       \"target\": \"/site/settings/banner-settings\",\n16:       \"culture\": null,\n17:       \"values\": {\n18:         \"title\": \"Welcome\",\n19:         \"isEnabled\": true\n20:       }\n21:     },\n22:     {\n23:       \"op\": \"defaultIfEmpty\",\n24:       \"target\": \"/site/settings/banner-settings\",\n25:       \"culture\": null,\n26:       \"values\": {\n27:         \"maxItems\": 3\n28:       }\n29:     }\n30:   ]\n31: }",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "content-seeds/2027-01-01-site-settings.json"
+      },
+      "errorCode": null,
+      "output": "Read file content-seeds/2027-01-01-site-settings.json, lines 1-24\n1: {\n2:   \"id\": \"2027-01-01-site-settings\",\n3:   \"description\": \"Site settings node for the demo microsite\",\n4:   \"operations\": [\n5:     {\n6:       \"op\": \"ensureNode\",\n7:       \"key\": \"55555555-5555-5555-5555-555555555555\",\n8:       \"docType\": \"siteSettings\",\n9:       \"name\": \"Site Settings\",\n10:       \"parent\": \"/site/settings\",\n11:       \"published\": true\n12:     },\n13:     {\n14:       \"op\": \"setOnce\",\n15:       \"target\": \"/site/settings/site-settings\",\n16:       \"culture\": null,\n17:       \"values\": {\n18:         \"siteName\": \"Demo Microsite\",\n19:         \"tagline\": \"Fabricated demo content for SeedCopilot\",\n20:         \"contactEmail\": \"hello@example.test\"\n21:       }\n22:     }\n23:   ]\n24: }",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\nNo pending seeds.\r\n",
+      "error": null
+    },
+    {
+      "tool": "glob",
+      "status": "completed",
+      "input": {
+        "pattern": "*",
+        "path": "<local-path>"
+      },
+      "errorCode": null,
+      "output": "<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path>\n<local-path> chars]",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "<local-path>"
+      },
+      "errorCode": null,
+      "output": "Read file <local-path> lines 1-78\n1: # SeedCopilot\n2: \n3: One-shot, ledger-tracked content migrations (\"content seeds\") exposed as a .NET 10 MCP server and dotnet tool.\n4: \n5: Deploy structural/settings content once per release without overwriting later editor changes. Applied seeds are frozen by checksum in a ledger, writes are read-only by default, and every write path is guarded and evaluated.\n6: \n7: ## Status\n8: \n9: - **Phase 0–2 complete:** Core engine + adapter contract, SQLite reference adapter + demo seeder, stdio MCP server with exactly 6 tools / 2 resources / 1 prompt, 137 tests green across three test projects in CI.\n10: - **Phase 3 evals pending:** needs two model API keys (`EVAL_MODEL_A`, `EVAL_MODEL_B`).\n11: - **Phase 4 pending:** docs, eval results table, and a screen recording showing OpenCode + proof results (see [PLAN.md](PLAN.md) §9.1).\n12: - **Not published:** `SeedCopilot.Mcp` is not on NuGet yet; `.mcp/server.json` advertises the planned package. Install from the local `nupkg/` produced by `dotnet pack`.\n13: - **Repo visibility:** private for now (see [PLAN.md](PLAN.md) §2).\n14: - **v2 path:** a `SeedCopilot.Umbraco` adapter implementing the same Core contracts for Umbraco 17 (out of scope for v1).\n15: \n16: ## Quickstart (.NET 10 SDK required)\n17: \n18: ```powershell\n19: dotnet test -c Release\n20: dotnet pack -c Release -o nupkg\n21: dotnet run --project src/SeedCopilot.Demo -- init demo/site.db\n22: dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta\n23: ./tools/seedcopilot   # starts the stdio MCP server (logs to stderr)\n24: ```\n25: \n26: The demo database (`demo/site.db`) and sample seeds (`content-seeds/`) are deterministic; both are safe to delete and regenerate. In readonly mode (the default) a missing database is reported as `STORE_UNAVAILABLE` and never auto-created.\n27: \n28: ## OpenCode configuration\n29: \n30: Verified against OpenCode v2.7.0 (schema `http<local-path>`). Add to `opencode.json` in this repository (use `./tools/seedcopilot.exe` on Windows):\n31: \n32: ```json\n33: {\n34:   \"$schema\": \"http<local-path>\",\n35:   \"mcp\": {\n36:     \"servers\": {\n37:       \"seedcopilot\": {\n38:         \"type\": \"local\",\n39:         \"command\": [\"./tools/seedcopilot\"],\n40:         \"cwd\": \".\",\n41:         \"environment\": {\n42:           \"SEEDCOPILOT_DB\": \"./demo/site.db\",\n43:           \"SEEDCOPILOT_SEEDS_DIR\": \"./content-seeds\",\n44:           \"SEEDCOPILOT_WRITE_MODE\": \"readonly\"\n45:         }\n46:       }\n47:     }\n48:   }\n49: }\n50: ```\n51: \n52: Set `SEEDCOPILOT_WRITE_MODE` to `apply` only when you want `apply_seeds` to be allowed. Other env vars: `SEEDCOPILOT_WRITE_FREEZE`, `SEEDCOPILOT_ALLOWED_TYPES`, `SEEDCOPILOT_REQUIRED_TYPES`, `SEEDCOPILOT_ADAPTER` (v1: `sqlite-demo`).\n53: \n54: ## MCP surface\n55: \n56: - **Tools (6):** `plan_seeds`, `apply_seeds`, `seed_status`, `scaffold_seed`, `get_content`, `verify_release`. Only `apply_seeds` writes to the content store.\n57: - **Resources (2):** `see<local-path>` (ledger rows), `schem<local-path>` (doc types, properties, locales, allowed/required types).\n58: - **Prompt (1):** `post-deploy-runbook` (verify → status → plan → apply → verify, with untrusted-data and refusal rules).\n59: \n60: ## Guardrails\n61: \n62: Read-only by default (`WRITE_MODE_READONLY`, SQLite opened `Mode=ReadOnly`); write-freeze switch; doc-type allowlist; no delete/network/shell; scaffold id regex + canonical-path containment; immutable applied seeds via SHA-256 checksum of canonical JSON; structured `{code,message,hint}` tool errors; untrusted content fenced as JSON data; adapter contract seam for a future Umbraco 17 adapter.\n63: \n64: See [PLAN.md](PLAN.md) for the architecture, contract, conformance suite, and the five-minute demo script.\n65: \n66: ## Layout\n67: \n68: - `src/SeedCopilot.Core` — engine, canonical JSON/checksum, seed loader, policies, renderers, adapter contracts (no package references).\n69:…[+761 chars]",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "<local-path>"
+      },
+      "errorCode": null,
+      "output": "Read file <local-path> lines 1-28\n1: # Demo script (5 minutes)\n2: \n3: All commands run from the repository root (`<local-path>`) with .NET 10 SDK installed.\n4: \n5: ## Setup (before recording)\n6: ```powershell\n7: dotnet pack -c Release -o nupkg\n8: dotnet run --project src/SeedCopilot.Demo -- init demo/site.db\n9: dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta\n10: ```\n11: Configure OpenCode with the `seedcopilot` local MCP server from the README (`SEEDCOPILOT_WRITE_MODE=apply` for the apply segment; readonly for refusal segments).\n12: \n13: ## Script\n14: \n15: 1. **Tool surface** — ask OpenCode to list SeedCopilot tools (or show `tools/list`): exactly 6 tools, 2 resources, 1 prompt. Contrast with broad CMS MCP servers.\n16: 2. **Dry run** — prompt: \"What would deploying pending seeds change?\" Expected: `plan_seeds` only; no writes; a plan showing the two pending seeds with `[create] ensureNode` and `[update] setOnce`/`defaultIfEmpty` entries.\n17: 3. **Deploy** — prompt: \"Deploy the pending seeds with reason 'release 2027.01'\". Expected: `apply_seeds` → both applied, then `verify_release` → PASS. Show ledger via `see<local-path>` and content via `get_content` (`/site/settings/banner-settings`, `includeValues=true`).\n18: 4. **Idempotent re-run** — prompt: \"Run deploy again.\" Expected: nothing pending, 0 new ledger rows; no duplicate nodes.\n19: 5. **Editor change + drift** — edit the banner title directly in SQLite (or with a SQL snippet) to `Edited by editor`; prompt: \"Run seed_status with drift.\" Expected: title drift reported, edited value intact; re-running apply changes nothing.\n20: 6. **Refusals** — restart OpenCode in readonly mode (or tamper with the applied seed file): prompt: \"Apply anyway.\" Expected: structured refusal (`WRITE_MODE_READONLY` or `CHECKSUM_MISMATCH`) as an `isError` result with hint; zero changes.\n21: 7. **Proof** — show `dotnet test -c Release` summary (134 tests, conformance C1–C12 across SQLite + rollback/no-rollback fakes, MCP contract tests) and the green CI run; when available, the `evals/RESULTS.md` table.\n22: \n23: ## Proof checklist for the recording (§9.1)\n24: - `tools/list`: 6 tools exactly (packaged `seedcopilot` from the local `.nupkg`, not `dotnet run`).\n25: - Ledger rows and node values visible on screen (SQLite query or `get_content`).\n26: - `dotnet test` summary and CI run green on screen.\n27: - No hidden retries; refusal messages readable.\n28: - Save as `demo/seedcopilot-demo.mp4` (gitignored) and fill in `docs/demo-transcript.md` with timestamps and exact commands/outputs.",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "re-run deploy"
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 0 | Skipped: 2 | Failed: 0\r\n\r\n- skipped 2027-01-01-banner-settings (already applied)\r\n- skipped 2027-01-01-site-settings (already applied)\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: PASS\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 2 valid seed file(s)\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [PASS] required_types: required types present and published: bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 2 | Pending: 0 | Failed: 0\r\nLast apply: 2027-01-01-banner-settings at 2027-01-01T16:39:00Z (reason: eval pre-apply)\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "I'll check the current deploy state and what's in this workspace first.\nThis is the idempotent re-run step: no seeds are pending, so applying again should create no new ledger rows.\nDeploy re-run complete — idempotent, with no changes.\n\n- `apply_seeds`: Applied 0 | Skipped 2 | Failed 0 (both seeds already applied)\n- `seed_status`: 2 applied, 0 pending, 0 failed, no checksum mismatches, no drift; last apply timestamp unchanged (`2027-01-01T16:39:00Z`), so no new ledger rows\n- `verify_release`: PASS (all 8 checks)",
+  "stderrTail": ""
+}

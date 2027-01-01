@@ -1,0 +1,11 @@
+{
+  "name": "seedcopilot-evals",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "eval": "node run.mjs"
+  }
+}

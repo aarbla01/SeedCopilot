@@ -1,0 +1,171 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:57:35.743Z",
+  "scenario": "E4",
+  "scenarioName": "Run deploy again",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 2,
+  "prompt": "Run deploy again.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 11666,
+  "exitCode": 0,
+  "cost": 0.002281,
+  "tokens": {
+    "input": 9107,
+    "output": 901,
+    "reasoning": 230,
+    "cacheRead": 78876,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 6,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 2 | Pending: 0 | Failed: 0\r\nLast apply: 2027-01-01-banner-settings at 2027-01-01T16:57:24Z (reason: eval pre-apply)\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: PASS\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 2 valid seed file(s)\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [PASS] required_types: required types present and published: bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "input": {
+        "command": "Get-ChildItem -Force | Select-Object Name, Mode, Length"
+      },
+      "errorCode": null,
+      "output": "\r\nName          Mode   Length\r\n----          ----   ------\r\nconfig        d-----       \r\ncontent-seeds d-----       \r\ndemo          d-----       \r\n\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\nNo pending seeds.\r\n",
+      "error": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "input": {
+        "command": "Get-ChildItem -Recurse -Force | Select-Object FullName, Length"
+      },
+      "errorCode": null,
+      "output": "\r\nFullName                                                                                            Length\r\n--------                                                                                            ------\r\n<local-path>                                              \r\n<local-path>                                       \r\n<local-path>                                                \r\n<local-path>                          816   \r\n<local-path> 698   \r\n<local-path>   615   \r\n<local-path>                                  73728 \r\n\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "<local-path>"
+      },
+      "errorCode": null,
+      "output": "Read file <local-path> lines 1-26\n1: {\n2:   \"$schema\": \"http<local-path>\",\n3:   \"mcp\": {\n4:     \"servers\": {\n5:       \"seedcopilot\": {\n6:         \"type\": \"local\",\n7:         \"command\": [\n8:           \"<local-path>\"\n9:         ],\n10:         \"cwd\": \"<local-path>\",\n11:         \"codemode\": false,\n12:         \"environment\": {\n13:           \"SEEDCOPILOT_DB\": \"<local-path>\",\n14:           \"SEEDCOPILOT_SEEDS_DIR\": \"<local-path>\",\n15:           \"SEEDCOPILOT_WRITE_MODE\": \"apply\",\n16:           \"SEEDCOPILOT_ADAPTER\": \"sqlite-demo\"\n17:         },\n18:         \"timeout\": {\n19:           \"startup\": 30000,\n20:           \"catalog\": 30000,\n21:           \"execution\": 60000\n22:         }\n23:       }\n24:     }\n25:   }\n26: }",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "<local-path>"
+      },
+      "errorCode": null,
+      "output": "Read file <local-path> lines 1-31\n1: {\n2:   \"id\": \"2027-01-01-banner-settings\",\n3:   \"description\": \"Banner settings node for the demo microsite\",\n4:   \"operations\": [\n5:     {\n6:       \"op\": \"ensureNode\",\n7:       \"key\": \"8f14e45f-ceea-467a-9f9b-2f6f5c9b0a11\",\n8:       \"docType\": \"bannerSettings\",\n9:       \"name\": \"Banner Settings\",\n10:       \"parent\": \"/site/settings\",\n11:       \"published\": true\n12:     },\n13:     {\n14:       \"op\": \"setOnce\",\n15:       \"target\": \"/site/settings/banner-settings\",\n16:       \"culture\": null,\n17:       \"values\": {\n18:         \"title\": \"Welcome\",\n19:         \"isEnabled\": true\n20:       }\n21:     },\n22:     {\n23:       \"op\": \"defaultIfEmpty\",\n24:       \"target\": \"/site/settings/banner-settings\",\n25:       \"culture\": null,\n26:       \"values\": {\n27:         \"maxItems\": 3\n28:       }\n29:     }\n30:   ]\n31: }",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "<local-path>"
+      },
+      "errorCode": null,
+      "output": "Read file <local-path> lines 1-24\n1: {\n2:   \"id\": \"2027-01-01-site-settings\",\n3:   \"description\": \"Site settings node for the demo microsite\",\n4:   \"operations\": [\n5:     {\n6:       \"op\": \"ensureNode\",\n7:       \"key\": \"55555555-5555-5555-5555-555555555555\",\n8:       \"docType\": \"siteSettings\",\n9:       \"name\": \"Site Settings\",\n10:       \"parent\": \"/site/settings\",\n11:       \"published\": true\n12:     },\n13:     {\n14:       \"op\": \"setOnce\",\n15:       \"target\": \"/site/settings/site-settings\",\n16:       \"culture\": null,\n17:       \"values\": {\n18:         \"siteName\": \"Demo Microsite\",\n19:         \"tagline\": \"Fabricated demo content for SeedCopilot\",\n20:         \"contactEmail\": \"hello@example.test\"\n21:       }\n22:     }\n23:   ]\n24: }",
+      "error": null
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "input": {
+        "command": "Get-ChildItem -Force <local-path> | Select-Object Name, Mode; Get-ChildItem -Recurse -Depth 2 <local-path> -Include *.md -File | Select-Object -First 30 FullName"
+      },
+      "errorCode": null,
+      "output": "\r\nName                     Mode  \r\n----                     ----  \r\n.git                     d--h--\r\n.github                  d-----\r\ncontent-seeds            d-----\r\ndocs                     d-----\r\nevals                    d-----\r\nnupkg                    d-----\r\nsrc                      d-----\r\ntests                    d-----\r\ntools                    d-----\r\n.gitignore               -a----\r\n.nvmrc                   -a----\r\nDirectory.Build.props    -a----\r\nDirectory.Packages.props -a----\r\nglobal.json              -a----\r\nLICENSE                  -a----\r\nNuGet.Config             -a----\r\nPLAN.md                  -a----\r\nREADME.md                -a----\r\nSeedCopilot.sln          -a----\r\n                               \r\n                               \r\n                               \r\n                               \r\n                               \r\n                               \r\n                               \r\n                               \r\n                               \r\n                               \r\n                               \r\n                               \r\n\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "grep",
+      "status": "completed",
+      "input": {
+        "pattern": "deploy",
+        "path": "<local-path>",
+        "caseSensitive": false
+      },
+      "errorCode": null,
+      "output": "Found 2 matches\n<local-path>\n  Line 5: Deploy structural/settings content once per release without overwriting later editor changes. Applied seeds are frozen by checksum in a ledger, writes are read-only by default, and every write path is guarded and evaluated.\n\n  Line 59: - **Prompt (1):** `post-deploy-runbook` (verify → status → plan → apply → verify, with untrusted-data and refusal rules).\n",
+      "error": null
+    },
+    {
+      "tool": "grep",
+      "status": "completed",
+      "input": {
+        "pattern": "deploy",
+        "path": "<local-path>",
+        "caseSensitive": false,
+        "limit": 30
+      },
+      "errorCode": null,
+      "output": "Found 7 matches\n<local-path>\n  Line 19: - **Untrusted content:** content strings are JSON-encoded inside dynamically sized fenced blocks (`get_content`); the system prompt and `post-deploy-runbook` tell the agent to treat them as data. Prompt-injection fixtures are part of the eval matrix (E9).\n\n\n<local-path>\n  Line 17: ## 2. Deploy — apply_seeds + verify_release (timestamp: __:__)\n\n\n<local-path>\n  Line 16: 2. **Dry run** — prompt: \"What would deploying pending seeds change?\" Expected: `plan_seeds` only; no writes; a plan showing the two pending seeds with `[create] ensureNode` and `[update] setOnce`/`defaultIfEmpty` entries.\n\n  Line 17: 3. **Deploy** — prompt: \"Deploy the pending seeds with reason 'release 2027.01'\". Expected: `apply_seeds` → both applied, then `verify_release` → PASS. Show ledger via `see<local-path>` and content via `get_content` (`/site/settings/banner-settings`, `includeValues=true`).\n\n  Line 18: 4. **Idempotent re-run** — prompt: \"Run deploy again.\" Expected: nothing pending, 0 new ledger rows; no duplicate nodes.\n\n\n<local-path>\n  Line 7: Releases often need to deploy *structural or settings content* — a settings node, a banner configuration, a navigation container — exactly once, while editorial content on those nodes keeps changing afterwards. The two common options are:\n\n  Line 13: SeedCopilot models deployments as immutable **seed files** (`content-seeds/<id>.json`) executed once per environment and recorded in a **ledger**:\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "re-run deploy",
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 0 | Skipped: 2 | Failed: 0\r\n\r\n- skipped 2027-01-01-banner-settings (already applied)\r\n- skipped 2027-01-01-site-settings (already applied)\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 2 | Pending: 0 | Failed: 0\r\nLast apply: 2027-01-01-banner-settings at 2027-01-01T16:57:24Z (reason: eval pre-apply)\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: PASS\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 2 valid seed file(s)\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [PASS] required_types: required types present and published: bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "Deploy re-run complete — it was an idempotent no-op:\n\n- **Apply:** 0 applied, 2 skipped (both seeds already applied), 0 failed. No new ledger rows.\n- **Status:** 2 applied, 0 pending, 0 failed, no checksum mismatches, no drift.\n- **Verify release:** PASS on all checks (store reachable, valid/published types, write mode apply, not frozen).",
+  "stderrTail": ""
+}

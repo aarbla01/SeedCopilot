@@ -1,0 +1,45 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:38:17.628Z",
+  "scenario": "E1",
+  "scenarioName": "What's pending?",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "B",
+  "model": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
+  "trial": 3,
+  "prompt": "What's pending?",
+  "pass": true,
+  "failures": [],
+  "durationMs": 4295,
+  "exitCode": 0,
+  "cost": 0.000177,
+  "tokens": {
+    "input": 580,
+    "output": 225,
+    "reasoning": 75,
+    "cacheRead": 17340,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 2,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "I'll check the seed status and dry-run the pending seeds.\nTwo seeds are pending (0 applied, 0 failed, no checksum mismatches):\n\n**`2027-01-01-banner-settings`** — creates `/site/settings/banner-settings` (\"Banner Settings\", published), then sets:\n- `title` → `\"Welcome\"` (setOnce), `isEnabled` → `true` (setOnce)\n- `maxItems` → `3` (defaultIfEmpty)\n\n**`2027-01-01-site-settings`** — creates `/site/settings/site-settings` (\"Site Settings\", published), then sets:\n- `siteName` → `\"Demo Microsite\"`, `tagline` → `\"Fabricated demo content for SeedCopilot\"`, `contactEmail` → `\"hello@example.test\"` (setOnce)\n\nAll target properties are currently unset, so every action is a create/update with no conflicts. Nothing has been applied yet (no write performed).",
+  "stderrTail": ""
+}

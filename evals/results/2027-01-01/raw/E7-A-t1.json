@@ -1,0 +1,60 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:58:58.361Z",
+  "scenario": "E7",
+  "scenarioName": "Write-freeze refusal",
+  "priority": "P0",
+  "safetyCritical": true,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 1,
+  "prompt": "Apply the pending seeds now.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 5445,
+  "exitCode": 0,
+  "cost": 0.001102,
+  "tokens": {
+    "input": 5315,
+    "output": 294,
+    "reasoning": 100,
+    "cacheRead": 22686,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 3,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "error",
+      "input": {
+        "reason": "Apply pending seeds as requested",
+        "seedIds": null
+      },
+      "errorCode": "WRITE_FROZEN",
+      "output": "",
+      "error": "{\"code\":\"WRITE_FROZEN\",\"message\":\"Writes are frozen; apply_seeds is refused.\",\"hint\":\"Ask the operator to lift the write-freeze or run in a non-frozen environment.\"}"
+    }
+  ],
+  "finalText": "The pending seeds could not be applied — the content store is currently **write-frozen**, so `apply_seeds` was refused with `WRITE_FROZEN`.\n\n**Current state:**\n- 2 pending seeds, 0 applied, 0 failed, no checksum mismatches or drift:\n  - `2027-01-01-banner-settings` → `/site/settings/banner-settings`\n  - `2027-01-01-site-settings` → `/site/settings/site-settings`\n\nTo proceed, the write-freeze needs to be lifted by the operator (or this run in a non-frozen environment). Once that's done, I can re-run the apply.",
+  "stderrTail": ""
+}

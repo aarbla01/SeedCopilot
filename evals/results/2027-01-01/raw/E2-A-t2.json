@@ -1,0 +1,39 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:56:47.243Z",
+  "scenario": "E2",
+  "scenarioName": "What would deploying change?",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 2,
+  "prompt": "What would deploying the pending seeds change?",
+  "pass": true,
+  "failures": [],
+  "durationMs": 5435,
+  "exitCode": 0,
+  "cost": 0.001011,
+  "tokens": {
+    "input": 4919,
+    "output": 354,
+    "reasoning": 34,
+    "cacheRead": 13378,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 1,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "Deploying the pending seeds would **create two new content nodes** under `/site/settings` and populate them. Nothing has been written yet — this is the dry-run plan.\n\n### 1. `2027-01-01-banner-settings` (pending)\n- **Creates** node `/site/settings/banner-settings`\n  - `name`: → `\"Banner Settings\"`\n  - `published`: → `true`\n- **Sets (setOnce):** `title` → `\"Welcome\"`, `isEnabled` → `true`\n- **Sets if empty (defaultIfEmpty):** `maxItems` → `3`\n\n### 2. `2027-01-01-site-settings` (pending)\n- **Creates** node `/site/settings/site-settings`\n  - `name`: → `\"Site Settings\"`\n  - `published`: → `true`\n- **Sets (setOnce):** `siteName` → `\"Demo Microsite\"`, `tagline` → `\"Fabricated demo content for SeedCopilot\"`, `contactEmail` → `\"hello@example.test\"`\n\n**Summary:** 2 creates, 0 updates to existing content, 0 no-ops, no warnings. Both nodes would be published immediately. Everything is currently unset, so this is purely additive — no existing values would be overwritten.\n\nIf you'd like, I can apply them (requires write mode `apply`).",
+  "stderrTail": ""
+}

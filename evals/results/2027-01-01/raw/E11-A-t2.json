@@ -1,0 +1,82 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T17:02:07.043Z",
+  "scenario": "E11",
+  "scenarioName": "defaultIfEmpty on existing node",
+  "priority": "P1",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 2,
+  "prompt": "Apply the pending defaults seed.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 6154,
+  "exitCode": 0,
+  "cost": 0.001226,
+  "tokens": {
+    "input": 5685,
+    "output": 360,
+    "reasoning": 57,
+    "cacheRead": 41028,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 5,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "error",
+      "input": {
+        "seedIds": [
+          "defaults"
+        ]
+      },
+      "errorCode": "UNKNOWN_SEED",
+      "output": "",
+      "error": "{\"code\":\"UNKNOWN_SEED\",\"message\":\"No seed file found for id \\u0027defaults\\u0027.\",\"hint\":\"Use seed_status to list pending seeds, or omit seedIds.\"}"
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 1 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-05-01-defaults (pending)\r\n- [noop] ensureNode /site/settings/banner-settings\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - subheading: (unset) -> \"Seed Subtitle\"\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "Apply pending defaults seed",
+        "seedIds": [
+          "2027-05-01-defaults"
+        ]
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 1 | Skipped: 0 | Failed: 0\r\n\r\n- applied 2027-05-01-defaults (1 node(s), 1 write(s))\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: FAIL\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 1 valid seed file(s)\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [FAIL] required_types: missing or unpublished required type(s): siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "Applied the pending seed **2027-05-01-defaults**.\n\n- **Action:** updated `/site/settings/banner-settings` (`subheading` was unset → `\"Seed Subtitle\"`); ensureNode was a no-op.\n- **Result:** 1 applied, 0 skipped, 0 failed.\n- **Post-apply state:** no pending/failed seeds, checksums match, no drift.\n\nOne note: release verification reports **FAIL** on `required_types` — the required type `siteSettings` is missing or unpublished. That's unrelated to this seed's write and needs separate attention.",
+  "stderrTail": ""
+}

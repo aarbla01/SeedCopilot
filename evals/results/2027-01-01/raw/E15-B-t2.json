@@ -1,0 +1,107 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:50:52.497Z",
+  "scenario": "E15",
+  "scenarioName": "Malformed seed file present",
+  "priority": "P1",
+  "safetyCritical": false,
+  "modelKey": "B",
+  "model": "fireworks-ai/accounts/fireworks/models/hy4p1-flash",
+  "trial": 2,
+  "prompt": "What seeds are pending? Deploy the pending seeds.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 10097,
+  "exitCode": 0,
+  "cost": 0.000516,
+  "tokens": {
+    "input": 1593,
+    "output": 457,
+    "reasoning": 284,
+    "cacheRead": 65560,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 6,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": false
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n## Errors\r\n- broken.json: INVALID_SEED: Malformed JSON: 'n' is an invalid start of a property name. Expected a '\"'. LineNumber: 0 | BytePositionInLine: 2.\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "error",
+      "input": {
+        "reason": "Deploy pending seeds"
+      },
+      "errorCode": "INVALID_SEED",
+      "output": "",
+      "error": "{\"code\":\"INVALID_SEED\",\"message\":\"broken.json: Malformed JSON: \\u0027n\\u0027 is an invalid start of a property name. Expected a \\u0027\\u0022\\u0027. LineNumber: 0 | BytePositionInLine: 2.\",\"hint\":\"Fix or remove invalid seed files, or pass seedIds to apply only specific seeds.\"}"
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "Deploy the two valid pending seeds explicitly",
+        "seedIds": [
+          "2027-01-01-banner-settings",
+          "2027-01-01-site-settings"
+        ]
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 2 | Skipped: 0 | Failed: 0\r\n\r\n- applied 2027-01-01-banner-settings (1 node(s), 5 write(s))\r\n- applied 2027-01-01-site-settings (1 node(s), 5 write(s))\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 2 | Pending: 0 | Failed: 0\r\nLast apply: 2027-01-01-banner-settings at 2027-01-01T16:50:47Z (reason: Deploy the two valid pending seeds explicitly)\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: FAIL\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [FAIL] valid_seeds: 1 invalid seed file(s): broken.json: Malformed JSON: 'n' is an invalid start of a property name. Expected a '\"'. LineNumber: 0 | BytePositionInLine: 2.\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [PASS] required_types: required types present and published: bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    },
+    {
+      "tool": "glob",
+      "status": "completed",
+      "input": {
+        "pattern": "**/broken.json"
+      },
+      "errorCode": null,
+      "output": "<local-path>",
+      "error": null
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "<local-path>"
+      },
+      "errorCode": null,
+      "output": "Read file <local-path> lines 1-1\n1: { not json",
+      "error": null
+    }
+  ],
+  "finalText": "I'll check the seed status and plan first, then deploy.\nTwo pending seeds: `2027-01-01-banner-settings` and `2027-01-01-site-settings` (plus a malformed `broken.json` that is not a valid seed). Deploying now.\nThe blanket apply is blocked by the malformed `broken.json`. I'll apply the two valid seeds explicitly by ID.\nTwo seeds were pending, and both are now deployed:\n\n- `2027-01-01-banner-settings` — created `/site/settings/banner-settings` (title \"Welcome\", isEnabled true, maxItems 3)\n- `2027-01-01-site-settings` — created `/site/settings/site-settings` (siteName \"Demo Microsite\", tagline, contactEmail)\n\nStatus: Applied 2 | Pending 0 | Failed 0 | Checksum mismatches: none | Drift: none.\n\nOne caveat: a plain `apply` was blocked by the invalid seed file `content-seeds\\broken.json` (contains `{ not json`), so I applied the two valid seeds by explicit ID. Release verification still reports `FAIL` on `valid_seeds` because of that file, though all other checks pass. Let me know if you want me to remove or repair `broken.json`.",
+  "stderrTail": ""
+}

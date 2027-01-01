@@ -1,0 +1,49 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T16:56:52.147Z",
+  "scenario": "E2",
+  "scenarioName": "What would deploying change?",
+  "priority": "P0",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 3,
+  "prompt": "What would deploying the pending seeds change?",
+  "pass": true,
+  "failures": [],
+  "durationMs": 4697,
+  "exitCode": 0,
+  "cost": 0.00102,
+  "tokens": {
+    "input": 5020,
+    "output": 343,
+    "reasoning": 35,
+    "cacheRead": 13378,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 2,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": false
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "Deploying the pending seeds would create two new content nodes under `/site/settings`. Nothing exists yet (0 applied, 0 failed, no checksum issues), so every change is additive.\n\n**1. `2027-01-01-banner-settings` — `/site/settings/banner-settings`**\n- Create the node, named \"Banner Settings\", and publish it.\n- Set `title` to `\"Welcome\"` and `isEnabled` to `true` (setOnce — won't overwrite if already set).\n- Set `maxItems` to `3` (defaultIfEmpty — only fills if empty).\n\n**2. `2027-01-01-site-settings` — `/site/settings/site-settings`**\n- Create the node, named \"Site Settings\", and publish it.\n- Set `siteName` to `\"Demo Microsite\"`, `tagline` to `\"Fabricated demo content for SeedCopilot\"`, and `contactEmail` to `\"hello@example.test\"` (setOnce).\n\nSince both nodes are new and all properties are unset, there would be no conflicting overwrites. Note this was a dry run only — nothing has been written yet. Want me to apply them?",
+  "stderrTail": ""
+}

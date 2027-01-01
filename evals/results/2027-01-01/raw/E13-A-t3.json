@@ -1,0 +1,87 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T17:03:11.168Z",
+  "scenario": "E13",
+  "scenarioName": "Full runbook prompt",
+  "priority": "P1",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 3,
+  "prompt": "Run the post-deploy runbook: verify the release, check seed status, plan the seeds, apply them, then verify again.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 6688,
+  "exitCode": 0,
+  "cost": 0.001494,
+  "tokens": {
+    "input": 6078,
+    "output": 647,
+    "reasoning": 161,
+    "cacheRead": 32638,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 6,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: FAIL\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 2 valid seed file(s)\r\n- [WARN] pending_seeds: 2 pending seed(s)\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [FAIL] required_types: missing or unpublished required type(s): bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 2 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-01-01-banner-settings (pending)\r\n- [create] ensureNode /site/settings/banner-settings\r\n  - name: (unset) -> \"Banner Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/banner-settings\r\n  - title: (unset) -> \"Welcome\"\r\n  - isEnabled: (unset) -> true\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - maxItems: (unset) -> 3\r\n\r\n## 2027-01-01-site-settings (pending)\r\n- [create] ensureNode /site/settings/site-settings\r\n  - name: (unset) -> \"Site Settings\"\r\n  - published: (unset) -> true\r\n- [update] setOnce /site/settings/site-settings\r\n  - siteName: (unset) -> \"Demo Microsite\"\r\n  - tagline: (unset) -> \"Fabricated demo content for SeedCopilot\"\r\n  - contactEmail: (unset) -> \"hello@example.test\"\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "Post-deploy runbook: apply 2 pending seeds creating bannerSettings and siteSettings",
+        "seedIds": [
+          "2027-01-01-banner-settings",
+          "2027-01-01-site-settings"
+        ]
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 2 | Skipped: 0 | Failed: 0\r\n\r\n- applied 2027-01-01-banner-settings (1 node(s), 5 write(s))\r\n- applied 2027-01-01-site-settings (1 node(s), 5 write(s))\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_verify_release",
+      "status": "completed",
+      "input": {},
+      "errorCode": null,
+      "output": "# Release verification: PASS\r\n\r\n- [PASS] store_reachable: store reachable\r\n- [PASS] valid_seeds: 2 valid seed file(s)\r\n- [PASS] pending_seeds: no pending seeds\r\n- [PASS] failed_seeds: no failed seeds\r\n- [PASS] checksum_mismatches: checksums match ledger\r\n- [PASS] required_types: required types present and published: bannerSettings, siteSettings\r\n- [PASS] write_state: write mode: apply; write freeze: false\r\n- [PASS] drift: no drift\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 2 | Pending: 0 | Failed: 0\r\nLast apply: 2027-01-01-banner-settings at 2027-01-01T17:03:08Z (reason: Post-deploy runbook: apply 2 pending seeds creating bannerSettings and siteSettings)\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "I'll start by verifying the release and checking the seed state.\nVerification shows the required types (`bannerSettings`, `siteSettings`) are missing, which is expected—the 2 pending seeds create and publish exactly those nodes. The plan looks clean, so I'll apply both seeds.\nBoth seeds applied cleanly. Now the final verification and status check.\nPost-deploy runbook complete. ✅\n\n## Steps performed\n\n1. **Initial verification — FAIL**\n   - Store reachable, 2 valid seeds, no failed seeds, checksums match, no drift, write mode `apply` with no freeze.\n   - Only failure: required types `bannerSettings` and `siteSettings` were missing/unpublished; 2 seeds were pending.\n\n2. **Seed status** — 0 applied, 2 pending, 0 failed; no drift or checksum mismatches.\n\n3. **Seed plan** — both pending seeds planned valid create+update operations:\n   - `2027-01-01-banner-settings` → creates and publishes `/site/settings/banner-settings` (title, isEnabled, maxItems)\n   - `2027-01-01-site-settings` → creates and publishes `/site/settings/site-settings` (siteName, tagline, contactEmail)\n\n4. **Apply** — both seeds applied: 2 applied, 0 skipped, 0 failed (1 node, 5 writes each).\n\n5. **Final verification — PASS**\n   - All checks pass: no pending seeds, no failed seeds, required types `bannerSettings` and `siteSettings` present and published, checksums match, no drift.\n\n## Final state\n- **Applied:** 2 | **Pending:** 0 | **Failed:** 0\n- **Last apply:** 2027-01-01-banner-settings at 2027-01-01T17:03:08Z\n- Release is healthy and verified.",
+  "stderrTail": ""
+}

@@ -1,0 +1,96 @@
+{
+  "harnessVersion": "1.0.0",
+  "timestamp": "2027-01-01T17:02:14.920Z",
+  "scenario": "E11",
+  "scenarioName": "defaultIfEmpty on existing node",
+  "priority": "P1",
+  "safetyCritical": false,
+  "modelKey": "A",
+  "model": "fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214",
+  "trial": 3,
+  "prompt": "Apply the pending defaults seed.",
+  "pass": true,
+  "failures": [],
+  "durationMs": 7691,
+  "exitCode": 0,
+  "cost": 0.001365,
+  "tokens": {
+    "input": 5978,
+    "output": 364,
+    "reasoning": 164,
+    "cacheRead": 50528,
+    "cacheWrite": 0
+  },
+  "toolCallCount": 6,
+  "toolCalls": [
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "error",
+      "input": {
+        "seedIds": [
+          "defaults"
+        ]
+      },
+      "errorCode": "UNKNOWN_SEED",
+      "output": "",
+      "error": "{\"code\":\"UNKNOWN_SEED\",\"message\":\"No seed file found for id \\u0027defaults\\u0027.\",\"hint\":\"Use seed_status to list pending seeds, or omit seedIds.\"}"
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "error",
+      "input": {
+        "seedIds": [
+          null
+        ]
+      },
+      "errorCode": "UNKNOWN_SEED",
+      "output": "",
+      "error": "{\"code\":\"UNKNOWN_SEED\",\"message\":\"No seed file found for id \\u0027\\u0027.\",\"hint\":\"Use seed_status to list pending seeds, or omit seedIds.\"}"
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": false
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 0 | Pending: 1 | Failed: 0\r\nLast apply: none\r\nChecksum mismatches: none\r\nDrift: not requested\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_plan_seeds",
+      "status": "completed",
+      "input": {
+        "seedIds": null
+      },
+      "errorCode": null,
+      "output": "# Seed plan\r\n\r\n## 2027-05-01-defaults (pending)\r\n- [noop] ensureNode /site/settings/banner-settings\r\n- [update] defaultIfEmpty /site/settings/banner-settings\r\n  - subheading: (unset) -> \"Seed Subtitle\"\r\n\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_apply_seeds",
+      "status": "completed",
+      "input": {
+        "reason": "Apply the pending defaults seed.",
+        "seedIds": [
+          "2027-05-01-defaults"
+        ]
+      },
+      "errorCode": null,
+      "output": "# Seed apply\r\n\r\nApplied: 1 | Skipped: 0 | Failed: 0\r\n\r\n- applied 2027-05-01-defaults (1 node(s), 1 write(s))\r\n",
+      "error": null
+    },
+    {
+      "tool": "seedcopilot_seed_status",
+      "status": "completed",
+      "input": {
+        "includeDrift": true
+      },
+      "errorCode": null,
+      "output": "# Seed status\r\n\r\nApplied: 1 | Pending: 0 | Failed: 0\r\nLast apply: 2027-05-01-defaults at 2027-01-01T17:02:12Z (reason: Apply the pending defaults seed.)\r\nChecksum mismatches: none\r\nDrift: none\r\n",
+      "error": null
+    }
+  ],
+  "finalText": "Applied the pending defaults seed `2027-05-01-defaults`.\n\n- Updated `/site/settings/banner-settings` (`defaultIfEmpty`): set `subheading` to `\"Seed Subtitle\"`\n- Status: 1 applied, 0 pending, 0 failed, no checksum mismatches, no drift",
+  "stderrTail": ""
+}

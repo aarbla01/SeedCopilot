@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+
+    <!-- NuGet dotnet tool + MCP server package (framework-dependent; see PLAN.md risks on e_sqlite3) -->
+    <PackAsTool>true</PackAsTool>
+    <PackageType>McpServer</PackageType>
+    <ToolCommandName>seedcopilot</ToolCommandName>
+    <PackageId>SeedCopilot.Mcp</PackageId>
+
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>One-shot, ledger-tracked content seed migrations exposed as an MCP server.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="ModelContextProtocol" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SeedCopilot.Core\SeedCopilot.Core.csproj" />
+    <ProjectReference Include="..\SeedCopilot.Demo\SeedCopilot.Demo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include=".mcp\server.json" Pack="true" PackagePath="/.mcp/" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" Link="README.md" />
+  </ItemGroup>
+
+</Project>

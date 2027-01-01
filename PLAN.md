@@ -70,6 +70,7 @@ Rules:
 - `Mcp` is a thin adapter: argument validation, compact formatting, adapter selection, policy enforcement delegated to Core, error hints. It never knows which store is behind `ISeedDataStore`.
 - `SeedCopilot.Demo` is the v1 reference implementation of the contracts (SQLite mini-CMS + ledger in one file). `SeedCopilot.Umbraco` (v2, §11) is a second implementation swapped in via `SEEDCOPILOT_ADAPTER=umbraco`; no Core/Mcp rewrites.
 - The same Core operations are what the CLI/CI runner and the Umbraco adapter call. The LLM is never in the production write path.
+- TDD on every line of code: write the failing xUnit test first (red), then the minimal implementation (green), then refactor. Contracts and conformance tests precede implementations; no production code lands without a failing test that demanded it.
 
 ## 4. Domain model and data
 
@@ -231,7 +232,7 @@ Contract rules:
 
 ## 7. Evals and testing
 
-Evals are a first-class deliverable, not an afterthought. Three layers:
+Evals are a first-class deliverable, not an afterthought. All code is written test-first (red → green → refactor); these are the three layers of tests that drive it:
 
 ### 7.1 Deterministic engine tests / adapter conformance suite (xUnit, `dotnet test`)
 
@@ -297,6 +298,8 @@ Pass criteria:
 - Reproducibility: `node evals/harness/run.mjs` documented in README; CI runs deterministic + contract tests always, and eval smoke (E3, E6, E9) only when model API keys are present.
 
 ## 8. Phases and schedule (~3.5 days)
+
+Every phase runs TDD: start each piece of work by writing the failing test from §7.1/§7.2 (or a stricter scenario fixture), then implement the minimal code to green, then refactor. Engine invariants are written against the contracts before the SQLite adapter exists; contract tests are written against the documented tool schemas before the tool handlers exist.
 
 ### Phase 0 — Scaffold (0.5 day)
 - Solution, four projects, `Directory.Packages.props` (net10.0, pinned versions), `.gitignore`, git init, CI workflow with build/test/pack, `SampleMcpServer`-style csproj for the tool.

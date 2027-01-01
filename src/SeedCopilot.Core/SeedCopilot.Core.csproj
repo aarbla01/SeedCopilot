@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Deterministic seed engine, ledger rules, policies and adapter contracts for SeedCopilot.</Description>
+  </PropertyGroup>
+
+</Project>

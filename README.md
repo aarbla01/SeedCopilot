@@ -15,15 +15,32 @@ Deploy structural/settings content once per release without overwriting later ed
 
 ## Quickstart (.NET 10 SDK required, Windows PowerShell)
 
+### Install from NuGet (default)
+
+```powershell
+dotnet tool install --tool-path ./tools SeedCopilot.Mcp --version 0.1.0-beta
+```
+
+That installs the stdio MCP server (`./tools/seedcopilot.exe`; macOS/Linux: `./tools/seedcopilot`). `0.1.0-beta` is the current prerelease on [NuGet.org](https://www.nuget.org/packages/SeedCopilot.Mcp); use `--prerelease` instead of `--version` once you just want the newest version. You can also install globally (`dotnet tool install --global SeedCopilot.Mcp --version 0.1.0-beta`) and use `seedcopilot` from `PATH` in the OpenCode config.
+
+The published tool does not bundle a demo database — it acts on the store configured by env vars. To use the bundled demo store, get the database + sample seeds from this repository:
+
+```powershell
+git clone https://github.com/aarbla01/SeedCopilot
+dotnet run --project src/SeedCopilot.Demo -- init demo/site.db
+```
+
+Then add the OpenCode config below; `content-seeds/` is already in the repo, or point `SEEDCOPILOT_DB` / `SEEDCOPILOT_SEEDS_DIR` at your own SQLite store and seeds directory. The demo database (`demo/site.db`) and sample seeds are deterministic and safe to delete and regenerate. In readonly mode (the default) a missing database is reported as `STORE_UNAVAILABLE` and never auto-created.
+
+### From source (contributors / offline)
+
 ```powershell
 dotnet test -c Release
 dotnet pack -c Release -o nupkg
 dotnet run --project src/SeedCopilot.Demo -- init demo/site.db
 dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta
-.\tools\seedcopilot.exe   # starts the stdio MCP server (logs to stderr); macOS/Linux: ./tools/seedcopilot
+.\tools\seedcopilot.exe   # starts the stdio MCP server (logs to stderr)
 ```
-
-The demo database (`demo/site.db`) and sample seeds (`content-seeds/`) are deterministic; both are safe to delete and regenerate. In readonly mode (the default) a missing database is reported as `STORE_UNAVAILABLE` and never auto-created.
 
 ## OpenCode configuration
 

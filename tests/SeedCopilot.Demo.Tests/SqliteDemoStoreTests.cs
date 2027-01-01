@@ -2,7 +2,6 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using SeedCopilot.Core;
 using SeedCopilot.Demo;
-using SeedCopilot.Tests.Fakes;
 using Xunit;
 
 namespace SeedCopilot.Tests;
@@ -195,41 +194,5 @@ public class SqliteDemoStoreTests : IDisposable
         ExecuteSql("UPDATE Settings SET Value = 'true' WHERE Key = 'writeFreeze'");
 
         Assert.True(await store.IsWriteFrozenAsync(CancellationToken.None));
-    }
-
-    [Fact]
-    public async Task InMemoryStore_FailAsync_DiscardsWritesWhenRollbackCapable()
-    {
-        var store = new InMemorySeedStore(DemoFixture.CreateSchema(), DemoFixture.CreateInitialNodes(), rollback: true);
-        await using (var session = await store.BeginApplyAsync(CancellationToken.None))
-        {
-            await session.EnsureNodeAsync(
-                new EnsureNodeRequest(DemoFixture.BannerSettingsSeedKey, DemoFixture.SettingsKey, "bannerSettings", "Banner Settings", true),
-                CancellationToken.None);
-            await session.FailAsync(
-                new SeedHistoryRecord("seed-r", "c", SeedStatuses.Failed, null, null, null, null, "boom"),
-                CancellationToken.None);
-        }
-
-        Assert.Null(await store.FindByKeyAsync(DemoFixture.BannerSettingsSeedKey, CancellationToken.None));
-        Assert.Equal(SeedStatuses.Failed, (await store.GetHistoryAsync("seed-r", CancellationToken.None))!.Status);
-    }
-
-    [Fact]
-    public async Task InMemoryStore_FailAsync_KeepsWritesWhenRollbackUnsupported()
-    {
-        var store = new InMemorySeedStore(DemoFixture.CreateSchema(), DemoFixture.CreateInitialNodes(), rollback: false);
-        await using (var session = await store.BeginApplyAsync(CancellationToken.None))
-        {
-            await session.EnsureNodeAsync(
-                new EnsureNodeRequest(DemoFixture.BannerSettingsSeedKey, DemoFixture.SettingsKey, "bannerSettings", "Banner Settings", true),
-                CancellationToken.None);
-            await session.FailAsync(
-                new SeedHistoryRecord("seed-n", "c", SeedStatuses.Failed, null, null, null, "[0]", "boom"),
-                CancellationToken.None);
-        }
-
-        Assert.NotNull(await store.FindByKeyAsync(DemoFixture.BannerSettingsSeedKey, CancellationToken.None));
-        Assert.Equal(SeedStatuses.Failed, (await store.GetHistoryAsync("seed-n", CancellationToken.None))!.Status);
     }
 }

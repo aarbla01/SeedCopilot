@@ -29,13 +29,17 @@ jobs:
         run: dotnet build --no-restore -c Release
 
       - name: Test
-        run: dotnet test --no-build -c Release --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
+        run: |
+          for proj in tests/*/*.csproj; do
+            name=$(basename "$proj" .csproj)
+            dotnet test "$proj" --no-build -c Release --logger "trx;LogFileName=$name.trx" --results-directory ./TestResults
+          done
 
       - name: Ensure tests ran
         run: |
-          total=$(grep -o 'total="[0-9]*"' TestResults/test-results.trx | head -n 1 | grep -o '[0-9]*')
-          echo "Tests executed: ${total:-0}"
-          if [ "${total:-0}" -eq 0 ]; then
+          total=$(grep -ho 'total="[0-9]*"' TestResults/*.trx | grep -o '[0-9]*' | awk '{s+=$1} END {print s+0}')
+          echo "Tests executed: $total"
+          if [ "$total" -eq 0 ]; then
             echo "::error::No tests were discovered or executed"
             exit 1
           fi

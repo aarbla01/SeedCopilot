@@ -19,4 +19,9 @@
     <ProjectReference Include="..\..\src\SeedCopilot.Mcp\SeedCopilot.Mcp.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\TestData.cs" Link="Shared\TestData.cs" />
+    <Compile Include="..\Shared\Fakes\InMemorySeedStore.cs" Link="Shared\Fakes\InMemorySeedStore.cs" />
+  </ItemGroup>
+
 </Project>

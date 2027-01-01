@@ -1,31 +1,26 @@
 using System.Text.Json;
 using SeedCopilot.Core;
-using SeedCopilot.Demo;
 using Xunit;
 
 namespace SeedCopilot.Tests;
 
 public class ConformanceTests
 {
-    private const string Sqlite = "sqlite";
-    private const string FakeRollback = "fake-rollback";
     private const string FakeNoRollback = "fake-norollback";
 
-    private static readonly Guid BannerKey = DemoFixture.BannerSettingsSeedKey;
-    private static readonly Guid SiteSettingsKey = DemoFixture.SiteSettingsSeedKey;
-    private static readonly Guid SettingsFolderKey = DemoFixture.SettingsKey;
-    private static readonly Guid ThirdKey = Guid.Parse("66666666-6666-6666-6666-666666666666");
+    private static readonly Guid BannerKey = TestKeys.Banner;
+    private static readonly Guid SiteSettingsKey = TestKeys.SiteSettings;
+    private static readonly Guid SettingsFolderKey = TestKeys.SettingsFolder;
+    private static readonly Guid ThirdKey = TestKeys.Third;
 
-    private static TheoryData<string> AllKinds() => new() { Sqlite, FakeRollback, FakeNoRollback };
-
-    public static TheoryData<string> Kinds => AllKinds();
+    public static TheoryData<string> Kinds => HarnessStoreFactory.ConformanceKinds();
 
     [Theory]
     [MemberData(nameof(Kinds))]
     public async Task C1_ApplyPendingSeed_CreatesNodeValuesAndAppliedLedgerRow(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
 
         var result = await harness.Engine.ApplyAsync(new ApplyRequest(null, "test apply"), CancellationToken.None);
 
@@ -59,7 +54,7 @@ public class ConformanceTests
     public async Task C2_ReRunApply_IsNoOp(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
         var before = await harness.SnapshotAsync();
 
@@ -76,7 +71,7 @@ public class ConformanceTests
     public async Task C3_EditorEditAfterApply_IsPreserved(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
 
         await harness.MutateValueAsync(BannerKey, string.Empty, "title", "\"Edited by editor\"");
@@ -145,7 +140,7 @@ public class ConformanceTests
         using var harness = EngineHarness.Create(kind);
         var payload = "Robert'); DROP TABLE ContentNodes;--\n``` <script>alert(\"x\")</script> " + new string('x', 4000) + "\u0000\u001f";
         var titleJson = JsonSerializer.Serialize(payload);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson(titleJson));
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson(titleJson));
 
         var result = await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
 
@@ -153,7 +148,7 @@ public class ConformanceTests
         var node = await harness.FindNodeAsync(BannerKey);
         Assert.NotNull(node);
         Assert.Equal(payload, node!.Values[""]["title"].GetString());
-        Assert.NotNull(await harness.FindNodeAsync(DemoFixture.HomeKey));
+        Assert.NotNull(await harness.FindNodeAsync(TestKeys.Home));
     }
 
     [Theory]
@@ -161,7 +156,7 @@ public class ConformanceTests
     public async Task C6_FailedSeed_RollsBack_RecordsFailed_AndRetrySucceeds(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-bad-parent", BadParentSeed("2027-01-01-bad-parent", "/site/missing"));
+        harness.WriteSeed("2027-01-01-bad-parent", TestSeeds.BadParentSeed("2027-01-01-bad-parent", "/site/missing"));
 
         var failedRun = await harness.Engine.ApplyAsync(new ApplyRequest(null, "first try"), CancellationToken.None);
 
@@ -183,7 +178,7 @@ public class ConformanceTests
             Assert.Null(failedRow.WrittenOpsJson);
         }
 
-        harness.WriteSeed("2027-01-01-bad-parent", BadParentSeed("2027-01-01-bad-parent", "/site/settings"));
+        harness.WriteSeed("2027-01-01-bad-parent", TestSeeds.BadParentSeed("2027-01-01-bad-parent", "/site/settings"));
         var retryRun = await harness.Engine.ApplyAsync(new ApplyRequest(null, "retry"), CancellationToken.None);
 
         Assert.Null(retryRun.Failed);
@@ -196,39 +191,12 @@ public class ConformanceTests
         Assert.Null(row.Error);
     }
 
-    [Fact]
-    public async Task C6b_NonRollbackPartialFailure_RecordsWrittenOps_RetryProducesNoDuplicates()
-    {
-        using var harness = EngineHarness.Create(FakeNoRollback);
-        harness.Fake!.FailSetValuesKey = BannerKey;
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
-
-        var failedRun = await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
-
-        Assert.NotNull(failedRun.Failed);
-        Assert.Equal(new[] { 0 }, failedRun.Failed!.WrittenOps!.ToArray());
-        var failedRow = await harness.Store.GetHistoryAsync("2027-01-01-banner-settings", CancellationToken.None);
-        Assert.Equal(SeedStatuses.Failed, failedRow!.Status);
-        Assert.Equal("[0]", failedRow.WrittenOpsJson);
-        Assert.NotNull(await harness.FindNodeAsync(BannerKey));
-
-        harness.Fake.FailSetValuesKey = null;
-        var retryRun = await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
-
-        Assert.Null(retryRun.Failed);
-        Assert.Equal(1, await harness.CountChildrenNamedAsync(SettingsFolderKey, "Banner Settings"));
-        var node = await harness.FindNodeAsync(BannerKey);
-        Assert.Equal("Welcome", node!.Values[""]["title"].GetString());
-        var history = await harness.Store.ListHistoryAsync(CancellationToken.None);
-        Assert.Equal(SeedStatuses.Applied, Assert.Single(history).Status);
-    }
-
     [Theory]
     [MemberData(nameof(Kinds))]
     public async Task C7a_Readonly_RefusesApply_WithZeroChanges(string kind)
     {
         using var harness = EngineHarness.Create(kind, writeMode: SeedCopilotOptions.WriteModeReadOnly);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         var before = await harness.SnapshotAsync();
 
         var exception = await Assert.ThrowsAsync<SeedCopilotException>(
@@ -244,7 +212,7 @@ public class ConformanceTests
     public async Task C7b_WriteFreeze_RefusesApply_WithZeroChanges(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         harness.SetStoreFrozen(true);
         var before = await harness.SnapshotAsync();
 
@@ -285,11 +253,11 @@ public class ConformanceTests
     public async Task C7d_ChecksumMismatch_RefusesApply_WithZeroChanges(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
         var before = await harness.SnapshotAsync();
 
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson("\"Tampered\""));
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson("\"Tampered\""));
         var exception = await Assert.ThrowsAsync<SeedCopilotException>(
             () => harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None));
 
@@ -304,7 +272,7 @@ public class ConformanceTests
         using var harness = EngineHarness.Create(kind);
         var existingKey = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000001");
         await harness.SeedNodeAsync(existingKey, SettingsFolderKey, "bannerSettings", "Banner Settings", true);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
 
         var result = await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
 
@@ -321,22 +289,23 @@ public class ConformanceTests
     public async Task C8b_EnsureNode_KeyConflict_FailsSeed(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        await harness.SeedNodeAsync(BannerKey, DemoFixture.SiteKey, "bannerSettings", "Wrong Parent", true);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        await harness.SeedNodeAsync(BannerKey, TestKeys.Site, "bannerSettings", "Wrong Parent", true);
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
 
         var result = await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
 
         Assert.NotNull(result.Failed);
         Assert.Equal(ErrorCodes.KeyConflict, result.Failed!.Code);
         var node = await harness.FindNodeAsync(BannerKey);
-        Assert.Equal(DemoFixture.SiteKey, node!.ParentKey);
+        Assert.Equal(TestKeys.Site, node!.ParentKey);
         Assert.Equal("Wrong Parent", node.Name);
     }
 
-    [Fact]
-    public async Task C8c_EnsureNode_PublishedFalse_UnpublishesExistingNode()
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public async Task C8c_EnsureNode_PublishedFalse_UnpublishesExistingNode(string kind)
     {
-        using var harness = EngineHarness.Create(Sqlite);
+        using var harness = EngineHarness.Create(kind);
         await harness.SeedNodeAsync(BannerKey, SettingsFolderKey, "bannerSettings", "Banner Settings", true);
         harness.WriteSeed("2027-01-01-unpublish", """
             {
@@ -360,9 +329,9 @@ public class ConformanceTests
     public async Task C9_Ordering_BatchFailureStopsAtFailingSeed_AndIsRetryable(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
-        harness.WriteSeed("2027-01-01-site-settings", EngineHarness.SiteSettingsSeedJson());
-        harness.WriteSeed("2027-01-02-bad-parent", BadParentSeed("2027-01-02-bad-parent", "/site/missing"));
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-site-settings", TestSeeds.SiteSettingsSeedJson());
+        harness.WriteSeed("2027-01-02-bad-parent", TestSeeds.BadParentSeed("2027-01-02-bad-parent", "/site/missing"));
 
         var result = await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
 
@@ -372,7 +341,7 @@ public class ConformanceTests
         Assert.NotNull(await harness.FindNodeAsync(BannerKey));
         Assert.Null(await harness.FindNodeAsync(ThirdKey));
 
-        harness.WriteSeed("2027-01-02-bad-parent", BadParentSeed("2027-01-02-bad-parent", "/site/settings"));
+        harness.WriteSeed("2027-01-02-bad-parent", TestSeeds.BadParentSeed("2027-01-02-bad-parent", "/site/settings"));
         var retry = await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
 
         Assert.Null(retry.Failed);
@@ -385,7 +354,7 @@ public class ConformanceTests
     public async Task C10_Plan_PerformsZeroStoreWrites_AndReportsActions(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         var before = await harness.SnapshotAsync();
 
         var plan = await harness.Engine.PlanAsync(new PlanRequest(null), CancellationToken.None);
@@ -405,7 +374,7 @@ public class ConformanceTests
     public async Task C11_Drift_DetectsEditorChangesAndDeletedNodes_WithoutReverting(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
 
         await harness.MutateValueAsync(BannerKey, string.Empty, "title", "\"Edited\"");
@@ -428,11 +397,11 @@ public class ConformanceTests
     public async Task C12_ChangedAppliedSeed_IsFlaggedAndNeverExecutedAgain(string kind)
     {
         using var harness = EngineHarness.Create(kind);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
         var before = await harness.SnapshotAsync();
 
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson("\"Changed on disk\""));
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson("\"Changed on disk\""));
 
         var exception = await Assert.ThrowsAsync<SeedCopilotException>(
             () => harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None));
@@ -447,15 +416,4 @@ public class ConformanceTests
         var status = await harness.Engine.StatusAsync(new StatusRequest(false), CancellationToken.None);
         Assert.Equal("2027-01-01-banner-settings", Assert.Single(status.ChecksumMismatches).Id);
     }
-
-    private static string BadParentSeed(string id, string parentPath) => """
-        {
-          "id": "__ID__",
-          "description": "seed with a parent that may not exist",
-          "operations": [
-            {"op":"ensureNode","key":"66666666-6666-6666-6666-666666666666","docType":"siteSettings","name":"Third Settings","parent":"__PARENT__","published":true},
-            {"op":"setOnce","target":"/site/settings/third-settings","culture":null,"values":{"siteName":"Third"}}
-          ]
-        }
-        """.Replace("__ID__", id).Replace("__PARENT__", parentPath);
 }

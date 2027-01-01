@@ -23,7 +23,7 @@ Interview talking points baked in: why not uSync; why not the official Umbraco M
 | Adapter seam | `ISeedDataStore`, `IApplySession` + schema/value metadata and records in `SeedCopilot.Core`; adapter selected at MCP startup via `SEEDCOPILOT_ADAPTER` (v1: `sqlite-demo`; v2: `umbraco`) |
 | Tests | xUnit 2.9.3, xunit.runner.visualstudio 3.x, `Microsoft.NET.Test.Sdk` 18.13.0; TDD on all code; CI fails if zero tests run |
 | Evals | Custom Node harness (Node 24+, built-in `node:sqlite`) + OpenCode headless as the client; promptfoo dropped — red-team/injection fixtures run in the same harness |
-| Project name | `SeedCopilot` (projects: `SeedCopilot.Core`, `SeedCopilot.Mcp` (the only packed tool), `SeedCopilot.Demo`, `SeedCopilot.Tests`; v2 adds `SeedCopilot.Umbraco`, `SeedCopilot.Cli`; Core/Demo are bundled inside the tool package, not published separately) |
+| Project name | `SeedCopilot` (projects: `SeedCopilot.Core`, `SeedCopilot.Mcp` (the only packed tool), `SeedCopilot.Demo`, and test projects `SeedCopilot.Core.Tests`, `SeedCopilot.Demo.Tests`, `SeedCopilot.Mcp.Tests`; v2 adds `SeedCopilot.Umbraco`, `SeedCopilot.Cli`; Core/Demo are bundled inside the tool package, not published separately) |
 | Demo content | Fabricated mini-CMS (`siteSettings`, `bannerSettings`, `homePage`, `navigationRoot`, `helpPage`); no client schema or code |
 | Repo visibility | Private for now; revisit before interview/demo (Phase 4) |
 | License | MIT |
@@ -42,7 +42,10 @@ SeedCopilot/
     SeedCopilot.Demo/      # v1 reference adapter: SQLite mini-CMS + ledger implementing the Core contracts, demo seeder
     SeedCopilot.Mcp/       # stdio MCP server, tools/resources/prompts, adapter selection, dotnet tool packaging
   tests/
-    SeedCopilot.Tests/     # xUnit: adapter conformance invariants, policies, tool contract tests, architecture tests
+    Shared/                    # source-linked test data, engine harness, adapter conformance suite, in-memory fake
+    SeedCopilot.Core.Tests/    # unit tests + conformance over fake store (Core only, no SQLite dependency)
+    SeedCopilot.Demo.Tests/    # SQLite adapter tests, conformance over SQLite, readonly/demo-seed integration
+    SeedCopilot.Mcp.Tests/     # stdio MCP contract tests, tool-surface snapshot, packaging metadata, startup config
   evals/
     harness/               # OpenCode headless driver, adapter-agnostic store assertion helpers
     scenarios/             # scenario prompts + expected outcomes
@@ -322,7 +325,7 @@ Evals are a first-class deliverable, not an afterthought. All code is written te
 - Calls each tool end-to-end against a temp DB; asserts structured contents and error codes for policy refusals; tool errors are `isError: true` results whose body JSON is `{code,message,hint}`.
 - Contract tests run adapter-agnostic: once with `SeedCopilot.Demo` (SQLite) and once with an in-memory fake `ISeedDataStore` injected through the same DI seam, proving tool handlers never reach past the contract.
 - Snapshot test on tool descriptions/schemas/annotations to catch accidental growth (guards the "small tool surface" property).
-- `SeedCopilot.Tests` gains a build-order `ProjectReference` to `SeedCopilot.Mcp` (`ReferenceOutputAssembly="false"`) so the stdio tests always spawn the freshly built server.
+- `SeedCopilot.Mcp.Tests` references `SeedCopilot.Mcp` so the stdio contract tests always spawn the freshly built server.
 
 ### 7.3 LLM behavior evals (`evals/`)
 
@@ -453,7 +456,8 @@ Keep this section current at every commit. A fresh agent should be able to resum
 - Repo: https://github.com/aarbla01/SeedCopilot (private). Local: `C:\ai\MsMcpDemo\SeedCopilot`.
 - Branch: `main`. Every milestone is committed and pushed; CI (`.github/workflows/ci.yml`) runs restore/build/test/zero-test-guard/pack/packaging-smoke.
 - Tooling: .NET SDK 10.0.404 (`global.json`, latestPatch), Node 24.15.0 via nvm (`.nvmrc`), OpenCode v2.7.0 installed, gh authenticated.
-- Commands: `dotnet test -c Release`, `dotnet pack -c Release -o nupkg`, demo DB: `dotnet run --project src/SeedCopilot.Demo -- init demo/site.db`.
+- Commands: `dotnet test -c Release` (all three test projects), fast unit loop `dotnet test tests/SeedCopilot.Core.Tests -c Release`, adapter `dotnet test tests/SeedCopilot.Demo.Tests -c Release`, contract `dotnet test tests/SeedCopilot.Mcp.Tests -c Release`, `dotnet pack -c Release -o nupkg`, demo DB: `dotnet run --project src/SeedCopilot.Demo -- init demo/site.db`.
+- Test layout: one test project per src project. `tests/Shared/` is source-linked into the projects that need it (test data + schema, engine harness with per-project store driver, adapter conformance suite, in-memory fake store). `ConformanceSuite.cs` runs against fake rollback/no-rollback in Core.Tests and against SQLite in Demo.Tests, so any adapter change must keep the shared suite parameterizable via `HarnessStoreFactory`.
 - Resume rule: TDD for all code (failing test first). Read §4–§7 before touching the engine or adapter contracts.
 
 Checklist:
@@ -461,7 +465,8 @@ Checklist:
 - [x] Phase 1 — M1: Core contracts, canonical JSON/checksum, seed model + loader tests (44 tests green; Core/CanonicalJson, Domain, SeedModel, SeedLoader, PathTools, SeedCopilotOptions).
 - [x] Phase 1 — M2: SQLite reference adapter (`SqliteDemoStore`/`SqliteApplySession`, rollback-capable, readonly-safe), demo seeder CLI (`dotnet run --project src/SeedCopilot.Demo -- init demo/site.db`), sample seeds in `content-seeds/`, in-memory fake store (both Rollback modes) + store-level tests (9 tests; 53 total). Note: `SeedCopilot.Demo` is `OutputType=Exe`; conformance C1–C12 land with the engine in M3.
 - [x] Phase 1 — M3: Core services (`SeedEngine` plan/apply/status + drift, `SeedScaffolder`, `ContentQuery`, `ReleaseVerifier`), `SeedRenderer` with caps/fences, conformance C1–C12 (all 3 adapter modes) + engine tests E1–E5/E3 pagination/fence; 125 tests green. Deferred to M4: E6 startup-config exit tests and E8 fake-adapter contract tests. Engine deviations to know: `setOnce` skips writes whose normalized canonical value equals current (no-op rather than rewrite); `SeedRenderer` caps enforced in Core; `ContentQuery` cursor is base64 offset.
-- [x] Phase 2 — M4: MCP server (`SeedCopilotTools` 6 tools with ReadOnly/Destructive/Idempotent/OpenWorld annotations, `SeedCopilotResources` 2 resources, `SeedCopilotPrompts` 1 prompt, startup config validation exit-1 stderr-only, DI composition root); MCP contract tests over stdio with the MCP C# client (tool list/annotations/schemas, end-to-end plan→apply→status→verify→get_content→scaffold, structured `isError` refusals, resources, prompt, tool-surface snapshot at `tests/SeedCopilot.Tests/Snapshots/tool-surface.snapshot.txt`, in-memory fake via same DI seam, startup config E6 tests); CI packaging smoke asserts all 6 tools from `tools/list` on the packed tool. 134 tests green.
+- [x] Phase 2 — M4: MCP server (`SeedCopilotTools` 6 tools with ReadOnly/Destructive/Idempotent/OpenWorld annotations, `SeedCopilotResources` 2 resources, `SeedCopilotPrompts` 1 prompt, startup config validation exit-1 stderr-only, DI composition root); MCP contract tests over stdio with the MCP C# client (tool list/annotations/schemas, end-to-end plan→apply→status→verify→get_content→scaffold, structured `isError` refusals, resources, prompt, tool-surface snapshot at `tests/SeedCopilot.Mcp.Tests/Snapshots/tool-surface.snapshot.txt`, in-memory fake via same DI seam, startup config E6 tests); CI packaging smoke asserts all 6 tools from `tools/list` on the packed tool.
+- [x] Test layout restructure: one test project per `src/` project — `SeedCopilot.Core.Tests` (unit + conformance over fake rollback/no-rollback stores, references Core only), `SeedCopilot.Demo.Tests` (SQLite adapter tests + conformance over SQLite + readonly/demo-seed integration), `SeedCopilot.Mcp.Tests` (stdio contract tests, snapshot, packaging metadata, startup config); shared harness/data/conformance suite source-linked from `tests/Shared/`. CI runs each test project with its own TRX and sums totals for the zero-test guard. Test count: 137 green (Core.Tests 91 @ ~0.4s, Demo.Tests 28 @ ~1s, Mcp.Tests 18 @ ~30s).
 - [ ] Phase 3 — LLM evals (BLOCKED: needs user-provided model API keys for `EVAL_MODEL_A`/`EVAL_MODEL_B`; Node 24.15.0 + OpenCode v2.7.0 ready).
 - [ ] Phase 4 — docs, demo script, polish. Done: README (quickstart + OpenCode config), `docs/ADR-001-ledger-vs-usync.md`, `docs/threat-model.md`, `docs/demo-script.md`, `docs/demo-transcript.md` template, `.gitignore` for `demo/*.mp4`. Remaining: **screen recording required (§9.1: OpenCode + proof results)** — fill `docs/demo-transcript.md` after recording; README eval results table after Phase 3; demo GIF thumbnail.
 

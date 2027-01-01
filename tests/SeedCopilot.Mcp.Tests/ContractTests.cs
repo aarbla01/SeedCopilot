@@ -55,8 +55,8 @@ public class ContractTests
     public async Task Contract_CallsWorkEndToEnd_OverStdio()
     {
         await using var server = await ServerConnection.ConnectAsync(SeedCopilotOptions.WriteModeApply);
-        server.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
-        server.WriteSeed("2027-01-01-site-settings", EngineHarness.SiteSettingsSeedJson());
+        server.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
+        server.WriteSeed("2027-01-01-site-settings", TestSeeds.SiteSettingsSeedJson());
 
         var plan = await server.Client.CallToolAsync("plan_seeds", new Dictionary<string, object?>());
         Assert.False(plan.IsError ?? false);
@@ -120,7 +120,7 @@ public class ContractTests
     public async Task Contract_Refusals_AreStructuredIsErrorResults()
     {
         await using var server = await ServerConnection.ConnectAsync(SeedCopilotOptions.WriteModeReadOnly);
-        server.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        server.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
 
         var apply = await server.Client.CallToolAsync("apply_seeds", new Dictionary<string, object?>());
         Assert.True(apply.IsError ?? false);
@@ -146,7 +146,7 @@ public class ContractTests
     public async Task Contract_ResourcesAndPrompt_ReturnContent()
     {
         await using var server = await ServerConnection.ConnectAsync(SeedCopilotOptions.WriteModeReadOnly);
-        server.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        server.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
 
         var history = await server.Client.ReadResourceAsync(new Uri("seed://history"));
         Assert.Contains("Seed history", FirstText(history));
@@ -177,7 +177,7 @@ public class ContractTests
         }
 
         var actual = builder.ToString().Replace("\r\n", "\n");
-        var snapshotPath = Path.Combine(RepoRoot(), "tests", "SeedCopilot.Tests", "Snapshots", "tool-surface.snapshot.txt");
+        var snapshotPath = Path.Combine(RepoRoot(), "tests", "SeedCopilot.Mcp.Tests", "Snapshots", "tool-surface.snapshot.txt");
         if (Environment.GetEnvironmentVariable("UPDATE_SNAPSHOTS") == "1")
         {
             Directory.CreateDirectory(Path.GetDirectoryName(snapshotPath)!);
@@ -198,14 +198,14 @@ public class ContractTests
             new HashSet<string>(StringComparer.Ordinal) { "siteSettings", "bannerSettings", "navigationRoot" },
             new HashSet<string>(StringComparer.Ordinal) { "siteSettings", "bannerSettings" });
         Directory.CreateDirectory(options.SeedsDirectory);
-        var fake = new InMemorySeedStore(DemoFixture.CreateSchema(), DemoFixture.CreateInitialNodes());
+        var fake = new InMemorySeedStore(TestSchema.CreateSchema(), TestData.InitialNodes());
         try
         {
             var services = new ServiceCollection();
             services.AddSeedCopilot(options, fake);
             await using var provider = services.BuildServiceProvider();
             var tools = provider.GetRequiredService<SeedCopilotTools>();
-            File.WriteAllText(Path.Combine(options.SeedsDirectory, "2027-01-01-banner-settings.json"), EngineHarness.BannerSeedJson());
+            File.WriteAllText(Path.Combine(options.SeedsDirectory, "2027-01-01-banner-settings.json"), TestSeeds.BannerSeedJson());
 
             var plan = await tools.PlanSeeds();
             Assert.False(plan.IsError ?? false);
@@ -215,7 +215,7 @@ public class ContractTests
             Assert.False(apply.IsError ?? false);
             Assert.Contains("applied 2027-01-01-banner-settings", Text(apply));
 
-            var node = await fake.FindByKeyAsync(DemoFixture.BannerSettingsSeedKey, CancellationToken.None);
+            var node = await fake.FindByKeyAsync(TestKeys.Banner, CancellationToken.None);
             Assert.NotNull(node);
             Assert.Equal("Welcome", node!.Values[""]["title"].GetString());
 

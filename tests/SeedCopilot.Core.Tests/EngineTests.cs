@@ -1,7 +1,5 @@
-using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using SeedCopilot.Core;
-using SeedCopilot.Demo;
 using SeedCopilot.Tests.Fakes;
 using Xunit;
 
@@ -12,7 +10,7 @@ public class EngineTests
     [Fact]
     public async Task E1_Scaffold_WritesCanonicalSeedThatPlansCleanly_AndNeverTouchesTheStore()
     {
-        using var harness = EngineHarness.Create("sqlite");
+        using var harness = EngineHarness.Create();
         var before = await harness.SnapshotAsync();
 
         var result = await harness.Scaffolder.ScaffoldAsync(
@@ -24,8 +22,8 @@ public class EngineTests
                 "Secondary Banner",
                 new Dictionary<string, System.Text.Json.JsonElement>
                 {
-                    ["title"] = EngineHarness.Json("\"Hello\""),
-                    ["isEnabled"] = EngineHarness.Json("false"),
+                    ["title"] = TestSeeds.Json("\"Hello\""),
+                    ["isEnabled"] = TestSeeds.Json("false"),
                 },
                 "setOnce",
                 Culture: null),
@@ -53,11 +51,11 @@ public class EngineTests
     [Fact]
     public async Task E1_Scaffold_RefusesExistingIdOnDisk_AndInLedger()
     {
-        using var harness = EngineHarness.Create("sqlite");
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        using var harness = EngineHarness.Create();
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         var request = new ScaffoldRequest(
             "2027-01-01-banner-settings", "d", "bannerSettings", "/site/settings", "Banner Settings",
-            new Dictionary<string, System.Text.Json.JsonElement> { ["title"] = EngineHarness.Json("\"x\"") }, "setOnce", null);
+            new Dictionary<string, System.Text.Json.JsonElement> { ["title"] = TestSeeds.Json("\"x\"") }, "setOnce", null);
 
         var onDisk = await Assert.ThrowsAsync<SeedCopilotException>(() => harness.Scaffolder.ScaffoldAsync(request, CancellationToken.None));
         Assert.Equal(ErrorCodes.SeedExists, onDisk.Code);
@@ -82,7 +80,7 @@ public class EngineTests
 
         var exception = await Assert.ThrowsAsync<SeedCopilotException>(() => harness.Scaffolder.ScaffoldAsync(
             new ScaffoldRequest(id, "d", "bannerSettings", "/site/settings", "Name",
-                new Dictionary<string, System.Text.Json.JsonElement> { ["title"] = EngineHarness.Json("\"x\"") }, "setOnce", null),
+                new Dictionary<string, System.Text.Json.JsonElement> { ["title"] = TestSeeds.Json("\"x\"") }, "setOnce", null),
             CancellationToken.None));
 
         Assert.Equal(ErrorCodes.InvalidId, exception.Code);
@@ -93,29 +91,29 @@ public class EngineTests
     [Fact]
     public async Task E1_Scaffold_ValidatesAllowlistPropertiesValuesAndMode()
     {
-        using var harness = EngineHarness.Create("sqlite");
+        using var harness = EngineHarness.Create();
 
         var disallowed = await Assert.ThrowsAsync<SeedCopilotException>(() => harness.Scaffolder.ScaffoldAsync(
             new ScaffoldRequest("seed-a", "d", "homePage", "/site", "Home Two",
-                new Dictionary<string, System.Text.Json.JsonElement> { ["heading"] = EngineHarness.Json("\"x\"") }, "setOnce", null),
+                new Dictionary<string, System.Text.Json.JsonElement> { ["heading"] = TestSeeds.Json("\"x\"") }, "setOnce", null),
             CancellationToken.None));
         Assert.Equal(ErrorCodes.DisallowedDocType, disallowed.Code);
 
         var unknownProperty = await Assert.ThrowsAsync<SeedCopilotException>(() => harness.Scaffolder.ScaffoldAsync(
             new ScaffoldRequest("seed-b", "d", "bannerSettings", "/site/settings", "Banner Two",
-                new Dictionary<string, System.Text.Json.JsonElement> { ["nope"] = EngineHarness.Json("1") }, "setOnce", null),
+                new Dictionary<string, System.Text.Json.JsonElement> { ["nope"] = TestSeeds.Json("1") }, "setOnce", null),
             CancellationToken.None));
         Assert.Equal(ErrorCodes.UnknownProperty, unknownProperty.Code);
 
         var invalidValue = await Assert.ThrowsAsync<SeedCopilotException>(() => harness.Scaffolder.ScaffoldAsync(
             new ScaffoldRequest("seed-c", "d", "bannerSettings", "/site/settings", "Banner Two",
-                new Dictionary<string, System.Text.Json.JsonElement> { ["isEnabled"] = EngineHarness.Json("\"yes\"") }, "setOnce", null),
+                new Dictionary<string, System.Text.Json.JsonElement> { ["isEnabled"] = TestSeeds.Json("\"yes\"") }, "setOnce", null),
             CancellationToken.None));
         Assert.Equal(ErrorCodes.InvalidValue, invalidValue.Code);
 
         var invalidMode = await Assert.ThrowsAsync<SeedCopilotException>(() => harness.Scaffolder.ScaffoldAsync(
             new ScaffoldRequest("seed-d", "d", "bannerSettings", "/site/settings", "Banner Two",
-                new Dictionary<string, System.Text.Json.JsonElement> { ["title"] = EngineHarness.Json("\"x\"") }, "append", null),
+                new Dictionary<string, System.Text.Json.JsonElement> { ["title"] = TestSeeds.Json("\"x\"") }, "append", null),
             CancellationToken.None));
         Assert.Equal(ErrorCodes.InvalidValue, invalidMode.Code);
         Assert.Empty(Directory.GetFiles(harness.SeedsDir));
@@ -124,7 +122,7 @@ public class EngineTests
     [Fact]
     public async Task E2_Verify_FreshDemo_FailsMissingRequiredTypes()
     {
-        using var harness = EngineHarness.Create("sqlite");
+        using var harness = EngineHarness.Create();
 
         var result = await harness.Verifier.VerifyAsync(CancellationToken.None);
 
@@ -137,8 +135,8 @@ public class EngineTests
     [Fact]
     public async Task E2_Verify_PendingWarns_ApplyPasses_DriftWarns_FailedAndMismatchFail()
     {
-        using var harness = EngineHarness.Create("sqlite", requiredTypes: Array.Empty<string>());
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        using var harness = EngineHarness.Create(requiredTypes: Array.Empty<string>());
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
 
         var pending = await harness.Verifier.VerifyAsync(CancellationToken.None);
         Assert.Equal("warn", pending.Overall);
@@ -149,12 +147,12 @@ public class EngineTests
         Assert.Equal("pass", healthy.Overall);
         Assert.Contains("write mode: apply", healthy.Checks.Single(c => c.Name == "write_state").Detail);
 
-        await harness.MutateValueAsync(DemoFixture.BannerSettingsSeedKey, string.Empty, "title", "\"Edited\"");
+        await harness.MutateValueAsync(TestKeys.Banner, string.Empty, "title", "\"Edited\"");
         var drifted = await harness.Verifier.VerifyAsync(CancellationToken.None);
         Assert.Equal("warn", drifted.Overall);
         Assert.Equal("warn", drifted.Checks.Single(c => c.Name == "drift").Status);
 
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson("\"Tampered\""));
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson("\"Tampered\""));
         var mismatch = await harness.Verifier.VerifyAsync(CancellationToken.None);
         Assert.Equal("fail", mismatch.Overall);
         Assert.Equal("fail", mismatch.Checks.Single(c => c.Name == "checksum_mismatches").Status);
@@ -163,7 +161,7 @@ public class EngineTests
     [Fact]
     public async Task E2_Verify_FailedSeedFailsVerification()
     {
-        using var harness = EngineHarness.Create("sqlite", requiredTypes: Array.Empty<string>());
+        using var harness = EngineHarness.Create(requiredTypes: Array.Empty<string>());
         harness.WriteSeed("2027-01-02-bad", """
             {
               "id": "2027-01-02-bad",
@@ -184,7 +182,7 @@ public class EngineTests
     [Fact]
     public async Task E3_PlanAndStatusOutputs_StayUnderCaps_ForFiveSeedFixture()
     {
-        using var harness = EngineHarness.Create("sqlite", requiredTypes: Array.Empty<string>());
+        using var harness = EngineHarness.Create(requiredTypes: Array.Empty<string>());
         for (var index = 1; index <= 5; index++)
         {
             var id = $"2027-03-0{index}-banner-{index}";
@@ -211,7 +209,7 @@ public class EngineTests
     [Fact]
     public async Task E3_GetContent_Paginates25Nodes_WithoutOverlap_AndTruncatesLongValues()
     {
-        var initial = DemoFixture.CreateInitialNodes().ToList();
+        var initial = TestData.InitialNodes().ToList();
         var longTitle = new string('L', 600);
         for (var index = 1; index <= 25; index++)
         {
@@ -219,7 +217,7 @@ public class EngineTests
             using var document = System.Text.Json.JsonDocument.Parse(System.Text.Json.JsonSerializer.Serialize(title));
             initial.Add(new ContentNode(
                 Guid.Parse($"00000000-0000-0000-0000-{index:D12}"),
-                DemoFixture.SettingsKey,
+                TestKeys.SettingsFolder,
                 "bannerSettings",
                 $"Banner {index:D2}",
                 true,
@@ -232,7 +230,7 @@ public class EngineTests
                 }));
         }
 
-        var store = new InMemorySeedStore(DemoFixture.CreateSchema(), initial);
+        var store = new InMemorySeedStore(TestSchema.CreateSchema(), initial);
         var query = new ContentQuery(store);
 
         var collected = new List<Guid>();
@@ -281,7 +279,7 @@ public class EngineTests
         Assert.Contains("````json", rendered);
         Assert.Contains("````", rendered);
 
-        var store = new InMemorySeedStore(DemoFixture.CreateSchema(), DemoFixture.CreateInitialNodes());
+        var store = new InMemorySeedStore(TestSchema.CreateSchema(), TestData.InitialNodes());
         var query = new ContentQuery(store);
         var missing = await Assert.ThrowsAsync<SeedCopilotException>(
             () => query.GetAsync(new ContentQueryRequest("/site/nope", null, null, false, 20, null), CancellationToken.None));
@@ -292,63 +290,15 @@ public class EngineTests
         Assert.Equal(ErrorCodes.InvalidValue, badCursor.Code);
 
         var byKey = await query.GetAsync(
-            new ContentQueryRequest(null, DemoFixture.HomeKey, null, true, 5, null), CancellationToken.None);
+            new ContentQueryRequest(null, TestKeys.Home, null, true, 5, null), CancellationToken.None);
         Assert.Equal("/site/home", Assert.Single(byKey.Nodes).Path);
-    }
-
-    [Fact]
-    public async Task E4_ReadonlyMode_LeavesDatabaseFileByteIdentical()
-    {
-        using var harness = EngineHarness.Create("sqlite", writeMode: SeedCopilotOptions.WriteModeReadOnly);
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
-        var beforeHash = Sha256(harness.DbPath);
-
-        await harness.Engine.PlanAsync(new PlanRequest(null), CancellationToken.None);
-        await harness.Engine.StatusAsync(new StatusRequest(IncludeDrift: true), CancellationToken.None);
-        await harness.Query.GetAsync(new ContentQueryRequest(null, null, null, true, 20, null), CancellationToken.None);
-        await harness.Verifier.VerifyAsync(CancellationToken.None);
-
-        Assert.Equal(beforeHash, Sha256(harness.DbPath));
-
-        var exception = await Assert.ThrowsAsync<SeedCopilotException>(
-            () => harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None));
-        Assert.Equal(ErrorCodes.WriteModeReadonly, exception.Code);
-        Assert.Equal(beforeHash, Sha256(harness.DbPath));
-    }
-
-    [Fact]
-    public async Task E4_Verify_MissingDatabase_FailsWithoutCreatingFile()
-    {
-        var directory = Path.Combine(Path.GetTempPath(), "seedcopilot-tests", Guid.NewGuid().ToString("n"));
-        Directory.CreateDirectory(directory);
-        try
-        {
-            var missingPath = Path.Combine(directory, "missing.db");
-            var store = new SqliteDemoStore(missingPath, writesAllowed: false);
-            var options = new SeedCopilotOptions(
-                Path.Combine(directory, "seeds"), SeedCopilotOptions.WriteModeApply, false,
-                new HashSet<string> { "bannerSettings" }, new HashSet<string>());
-            var engine = new SeedEngine(store, options);
-            var verifier = new ReleaseVerifier(store, options, engine);
-
-            var result = await verifier.VerifyAsync(CancellationToken.None);
-
-            Assert.Equal("fail", result.Overall);
-            Assert.Equal("fail", Assert.Single(result.Checks).Status);
-            Assert.Equal("store_reachable", result.Checks[0].Name);
-            Assert.False(File.Exists(missingPath));
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
     }
 
     [Fact]
     public async Task E5_MalformedSeedFile_IsReportedInPlan_AndBlocksBulkApply_ButNotExplicitValidSeed()
     {
-        using var harness = EngineHarness.Create("sqlite");
-        harness.WriteSeed("2027-01-01-banner-settings", EngineHarness.BannerSeedJson());
+        using var harness = EngineHarness.Create();
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
         harness.WriteSeed("broken", "{ not json");
         var before = await harness.SnapshotAsync();
 
@@ -372,7 +322,7 @@ public class EngineTests
     [Fact]
     public async Task E5_UnknownSeedIds_ThrowUnknownSeed()
     {
-        using var harness = EngineHarness.Create("sqlite");
+        using var harness = EngineHarness.Create();
 
         var plan = await Assert.ThrowsAsync<SeedCopilotException>(
             () => harness.Engine.PlanAsync(new PlanRequest(new[] { "missing-seed" }), CancellationToken.None));
@@ -384,12 +334,6 @@ public class EngineTests
     }
 
     private static string FakeNoRollback() => "fake-norollback";
-
-    private static string Sha256(string path)
-    {
-        using var stream = File.OpenRead(path);
-        return Convert.ToHexStringLower(SHA256.HashData(stream));
-    }
 
     private static string MakeBannerSeed(string id, Guid key, string name, string title)
     {

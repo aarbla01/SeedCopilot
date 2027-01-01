@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SeedCopilot.Core\SeedCopilot.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\TestData.cs" Link="Shared\TestData.cs" />
+    <Compile Include="..\Shared\EngineHarness.cs" Link="Shared\EngineHarness.cs" />
+    <Compile Include="..\Shared\ConformanceSuite.cs" Link="Shared\ConformanceSuite.cs" />
+    <Compile Include="..\Shared\Fakes\InMemorySeedStore.cs" Link="Shared\Fakes\InMemorySeedStore.cs" />
+  </ItemGroup>
+
+</Project>

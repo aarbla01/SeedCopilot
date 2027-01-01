@@ -6,7 +6,7 @@ Deploy structural/settings content once per release without overwriting later ed
 
 ## Status
 
-- **Phase 0–2 complete:** Core engine + adapter contract, SQLite reference adapter + demo seeder, stdio MCP server with exactly 6 tools / 2 resources / 1 prompt, 134 tests green in CI.
+- **Phase 0–2 complete:** Core engine + adapter contract, SQLite reference adapter + demo seeder, stdio MCP server with exactly 6 tools / 2 resources / 1 prompt, 137 tests green across three test projects in CI.
 - **Phase 3 evals pending:** needs two model API keys (`EVAL_MODEL_A`, `EVAL_MODEL_B`).
 - **Phase 4 pending:** docs, eval results table, and a screen recording showing OpenCode + proof results (see [PLAN.md](PLAN.md) §9.1).
 - **Not published:** `SeedCopilot.Mcp` is not on NuGet yet; `.mcp/server.json` advertises the planned package. Install from the local `nupkg/` produced by `dotnet pack`.
@@ -66,7 +66,10 @@ See [PLAN.md](PLAN.md) for the architecture, contract, conformance suite, and th
 - `src/SeedCopilot.Core` — engine, canonical JSON/checksum, seed loader, policies, renderers, adapter contracts (no package references).
 - `src/SeedCopilot.Demo` — SQLite reference adapter + demo seeder (`init`).
 - `src/SeedCopilot.Mcp` — stdio MCP server + dotnet tool packaging.
-- `tests/SeedCopilot.Tests` — conformance suite (C1–C12 across SQLite + in-memory rollback/no-rollback fakes), engine tests (E1–E8), MCP contract tests + tool-surface snapshot.
+- `tests/SeedCopilot.Core.Tests` — unit tests + adapter conformance (C1–C12) over in-memory rollback/no-rollback fakes; engine tests (E1–E5); references Core only.
+- `tests/SeedCopilot.Demo.Tests` — SQLite adapter tests, conformance over SQLite, readonly/demo-seed integration.
+- `tests/SeedCopilot.Mcp.Tests` — stdio MCP contract tests (6 tools/2 resources/1 prompt, end-to-end calls, structured errors), tool-surface snapshot, packaging metadata, startup config exits.
+- `tests/Shared` — source-linked test data, engine harness and the shared conformance suite.
 
 ## License
 

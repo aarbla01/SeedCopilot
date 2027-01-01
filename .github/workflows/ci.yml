@@ -46,8 +46,16 @@ jobs:
       - name: Packaging smoke test
         run: |
           dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta --no-http-cache
-          { printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'; sleep 3; } | timeout 15 ./tools/seedcopilot > init.out 2> init.err
-          grep -q '"result"' init.out
+          {
+            printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
+            printf '%s\n' '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+            printf '%s\n' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+            sleep 3
+          } | timeout 15 ./tools/seedcopilot > init.out 2> init.err
+          grep -q '"id":2' init.out
+          for tool in plan_seeds apply_seeds seed_status scaffold_seed get_content verify_release; do
+            grep -q "\"$tool\"" init.out || { echo "::error::tool missing from tools/list: $tool"; cat init.out; exit 1; }
+          done
           grep -q 'StdioServerTransport' init.err
 
       - name: Upload packages

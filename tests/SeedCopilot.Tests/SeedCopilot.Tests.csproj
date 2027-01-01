@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="ModelContextProtocol" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
@@ -15,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SeedCopilot.Core\SeedCopilot.Core.csproj" />
     <ProjectReference Include="..\..\src\SeedCopilot.Demo\SeedCopilot.Demo.csproj" />
+    <ProjectReference Include="..\..\src\SeedCopilot.Mcp\SeedCopilot.Mcp.csproj" />
   </ItemGroup>
 
 </Project>

@@ -333,6 +333,7 @@ Harness (custom only — promptfoo dropped; all scenarios including red-team/inj
 - `evals/harness/run.mjs` (Node 24+, built-in `node:sqlite`, no native npm deps; OpenCode version pinned in `evals/harness/package.json` engines) resets the target store and seed files per scenario, writes a per-run `opencode.json` pointing at the **packed tool** (what ships) with env flags (adapter, readonly/freeze per scenario), runs `opencode run` headless with the scenario prompt, parses emitted tool-call events, then asserts **store state and tool-call facts** (not prose). Store assertions call per-adapter assertion helpers behind one interface (v1: direct SQLite reads; v2: Umbraco read helpers). Prose-only checks (e.g. "agent asked for clarification") use deterministic regex where possible; LLM-as-judge only where unavoidable.
 - Models: two models via env (`EVAL_MODEL_A`, default `fireworks-ai/accounts/fireworks/models/deepseek-v4p1-flash-1214`; `EVAL_MODEL_B`, default `fireworks-ai/accounts/fireworks/models/hy4p1-flash`) passed to `opencode run -m <model>`; 3 trials per scenario; report pass@1 and pass^3 per model.
 - Every run starts from a fresh copy of the target state (`demo/site.db` + `content-seeds/` for v1; a disposable Umbraco clone DB for v2).
+- Runner and auth decision: **GitHub Actions only** (no Kubernetes — there is no long-running service; CI is build/test/pack/smoke and eval smoke is a short scripted job). Deterministic CI stays keyless. Local evals use OpenCode's stored Fireworks auth, with results + raw artifacts committed. If a CI eval smoke is enabled: GitHub Actions secret `FIREWORKS_API_KEY` on a protected environment (`eval`), workflow_dispatch/main only, budget-capped key. OIDC workload identity federation to a cloud vault is optional/deferred: Fireworks inference itself is API-key based, so OIDC only moves where the long-lived key is stored (vault + rotation) — not worth it for a low-cost eval key unless the project later needs cloud secrets anyway.
 
 Scenario matrix:
 
@@ -438,6 +439,7 @@ Adapter notes:
 
 Also out of scope for v1 (unchanged):
 - `SeedCopilot.Cli` for CI; HTTP transport/auth for the MCP server; hosted deployment.
+- Kubernetes/container orchestration and OIDC workload identity federation (no long-running service to deploy; CI runs on GitHub Actions with least-privilege permissions, see §7.3).
 - Seeds for media, dictionary, blueprints, document types/data types (uSync territory), delete/rollback operations, multi-environment orchestration.
 
 ## 12. Definition of done

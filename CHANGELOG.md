@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- GitHub Release notes for `v0.1.0-beta` and `v0.1.0-beta.2` re-set as clean UTF-8 (previous bodies were UTF-16LE written through a Windows PowerShell redirect); `.github/workflows/release.yml` now rejects NUL bytes / invalid UTF-8 in generated release notes before publishing.
+
+### Changed
+
+- Redacted the local checkout path in the committed demo transcript setup line to `<repo>\demo\site.db` and noted the redaction (the MP4 still shows the original folder name; no username or secret is present).
+
 ## [0.1.0-beta.3] - 2027-01-01
 
 ### Added

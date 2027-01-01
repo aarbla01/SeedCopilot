@@ -1,6 +1,6 @@
 # Demo recording transcript
 
-Recording file: `demo/seedcopilot-demo.mp4` (gitignored; 1920x1080, 15 fps, H.264, 4:48, ~4.1 MB). It is a captioned, rendered terminal-session recording of real captured command/OpenCode output made by `scripts/record_demo.py` — not a desktop/TUI screen capture and it has no audio. Outputs are verbatim apart from line-ending/ANSI normalization, line wrapping and typing animation; structured MCP errors are pretty-printed for readability.
+Recording file: `demo/seedcopilot-demo.mp4` (gitignored; 1920x1080, 15 fps, H.264, 4:48, ~4.1 MB). It is a captioned, rendered terminal-session recording of real captured command/OpenCode output made by `scripts/record_demo.py` — not a desktop/TUI screen capture and it has no audio. Outputs are verbatim apart from line-ending/ANSI normalization, line wrapping and typing animation (the setup line local checkout path is redacted to <repo>); structured MCP errors are pretty-printed for readability.
 
 Environment: Windows, .NET SDK `10.0.404`, Python 3.12.4 + Pillow + imageio-ffmpeg, Node v24.15.0; packed `SeedCopilot.Mcp` 0.1.0-beta installed from the local `nupkg/` at `./tools`; OpenCode v2.7.0 (`opencode run --standalone --format json`) with Fireworks AI `fireworks-ai/accounts/fireworks/models/hy4p1-flash`; fresh `demo/site.db` from the Release demo seeder; committed `content-seeds/`.
 
@@ -24,7 +24,7 @@ Video timeline: intro 00:00–00:08; 21 captured terminal scenes; outro 04:34–
 - Output:
 
 ```text
-Demo database created: C:\ai\MsMcpDemo\SeedCopilot\demo\site.db
+Demo database created: <repo>\demo\site.db
 ```
 
 Context: Seeder output is shown verbatim, including the local database path.

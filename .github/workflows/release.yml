@@ -39,7 +39,14 @@ jobs:
           echo "Release tag $tag -> package version ${tag#v}"
 
       - name: Validate CHANGELOG.md has a section for this version
-        run: node scripts/release-notes.mjs "${{ github.event.release.tag_name }}" > /dev/null
+        run: |
+          set -euo pipefail
+          node scripts/release-notes.mjs "${{ github.event.release.tag_name }}" > release-notes-check.md
+          if grep -qP '\x00' release-notes-check.md; then
+            echo "::error::NUL bytes in generated release notes (wrong text encoding)"
+            exit 1
+          fi
+          iconv -f UTF-8 -t UTF-8 release-notes-check.md > /dev/null
 
   build:
     needs: version
@@ -121,6 +128,11 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/release-notes.mjs "${{ github.event.release.tag_name }}" > release-notes.md
+          if grep -qP '\x00' release-notes.md; then
+            echo "::error::NUL bytes in release-notes.md (wrong text encoding); refusing to set release notes"
+            exit 1
+          fi
+          iconv -f UTF-8 -t UTF-8 release-notes.md > /dev/null
           gh release edit "${{ github.event.release.tag_name }}" --notes-file release-notes.md --repo "${{ github.repository }}"
 
       - name: Upload nupkg to the GitHub Release

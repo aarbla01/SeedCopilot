@@ -16,9 +16,14 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/aarbla01/SeedCopilot</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>0.1.0-beta</Version>
+    <!-- Versioning: the git tag is the single source of truth (MinVer, tag prefix v). Never set <Version> here. -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
     <PackageTags>AI;MCP;server;stdio;content-migration</PackageTags>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
 
   <PropertyGroup Condition="'$(CI)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>

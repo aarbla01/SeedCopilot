@@ -33,14 +33,24 @@ public class PackagingMetadataTests
     }
 
     [Fact]
-    public void ServerJson_Version_MatchesBuildVersion()
+    public void Version_ComesFromGitTagOnly_AndServerJsonIsStampedAtPack()
     {
-        var expected = Property(LoadXml("Directory.Build.props"), "Version");
         using var document = JsonDocument.Parse(
             File.ReadAllText(Path.Combine(RepoRoot, "src", "SeedCopilot.Mcp", ".mcp", "server.json")));
+        Assert.Equal("__VERSION__", document.RootElement.GetProperty("version").GetString());
+        Assert.Equal("__VERSION__", ServerJsonPackage().GetProperty("version").GetString());
 
-        Assert.Equal(expected, document.RootElement.GetProperty("version").GetString());
-        Assert.Equal(expected, ServerJsonPackage().GetProperty("version").GetString());
+        var buildProps = LoadXml("Directory.Build.props");
+        Assert.DoesNotContain(buildProps.Descendants(), element => element.Name.LocalName == "Version");
+        Assert.Equal("v", Property(buildProps, "MinVerTagPrefix"));
+        Assert.Contains(buildProps.Descendants("PackageReference"), element => (string?)element.Attribute("Include") == "MinVer");
+
+        var csproj = LoadXml("src/SeedCopilot.Mcp/SeedCopilot.Mcp.csproj");
+        Assert.Contains(csproj.Descendants("None"), element =>
+            ((string?)element.Attribute("Include") ?? string.Empty).EndsWith("server.json", StringComparison.Ordinal)
+            && ((string?)element.Attribute("Include") ?? string.Empty).Contains("obj", StringComparison.Ordinal)
+            && (string?)element.Attribute("Pack") == "true");
+        Assert.Contains(csproj.Descendants("StampServerJson"), _ => true);
     }
 
     [Fact]

@@ -25,9 +25,28 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include=".mcp\server.json" Pack="true" PackagePath="/.mcp/" />
+    <!-- .mcp/server.json is a template (__VERSION__ placeholder); the package gets a copy stamped with $(Version) from the git tag (MinVer). -->
+    <None Include="obj\server.json" Pack="true" PackagePath="/.mcp/" />
     <None Include="..\..\README.md" Pack="true" PackagePath="/" Link="README.md" />
     <None Include="..\..\PLAN.md" Pack="true" PackagePath="/" Link="PLAN.md" />
   </ItemGroup>
+
+  <UsingTask TaskName="StampServerJson" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Template ParameterType="System.String" Required="true" />
+      <OutputPath ParameterType="System.String" Required="true" />
+      <Version ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(OutputPath));
+        System.IO.File.WriteAllText(OutputPath, System.IO.File.ReadAllText(Template).Replace("__VERSION__", Version));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="StampServerJson" BeforeTargets="GenerateNuspec">
+    <StampServerJson Template="$(MSBuildProjectDirectory)/.mcp/server.json" OutputPath="$(MSBuildProjectDirectory)/obj/server.json" Version="$(Version)" />
+  </Target>
 
 </Project>

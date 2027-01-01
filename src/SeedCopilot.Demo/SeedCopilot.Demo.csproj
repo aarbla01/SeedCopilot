@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <Description>v1 reference adapter: SQLite mini-CMS and ledger implementing the SeedCopilot Core contracts, plus demo data.</Description>
   </PropertyGroup>

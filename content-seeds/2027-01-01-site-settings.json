@@ -1,0 +1,24 @@
+{
+  "id": "2027-01-01-site-settings",
+  "description": "Site settings node for the demo microsite",
+  "operations": [
+    {
+      "op": "ensureNode",
+      "key": "55555555-5555-5555-5555-555555555555",
+      "docType": "siteSettings",
+      "name": "Site Settings",
+      "parent": "/site/settings",
+      "published": true
+    },
+    {
+      "op": "setOnce",
+      "target": "/site/settings/site-settings",
+      "culture": null,
+      "values": {
+        "siteName": "Demo Microsite",
+        "tagline": "Fabricated demo content for SeedCopilot",
+        "contactEmail": "hello@example.test"
+      }
+    }
+  ]
+}

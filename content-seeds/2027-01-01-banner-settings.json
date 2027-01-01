@@ -1,0 +1,31 @@
+{
+  "id": "2027-01-01-banner-settings",
+  "description": "Banner settings node for the demo microsite",
+  "operations": [
+    {
+      "op": "ensureNode",
+      "key": "8f14e45f-ceea-467a-9f9b-2f6f5c9b0a11",
+      "docType": "bannerSettings",
+      "name": "Banner Settings",
+      "parent": "/site/settings",
+      "published": true
+    },
+    {
+      "op": "setOnce",
+      "target": "/site/settings/banner-settings",
+      "culture": null,
+      "values": {
+        "title": "Welcome",
+        "isEnabled": true
+      }
+    },
+    {
+      "op": "defaultIfEmpty",
+      "target": "/site/settings/banner-settings",
+      "culture": null,
+      "values": {
+        "maxItems": 3
+      }
+    }
+  ]
+}

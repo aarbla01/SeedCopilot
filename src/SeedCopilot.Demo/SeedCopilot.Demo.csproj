@@ -4,6 +4,8 @@
     <!-- Exe so the demo seeder runs as a CLI (usage in README quickstart).
          SeedCopilot.Mcp references this project only for the adapter types, never for its entry point. -->
     <OutputType>Exe</OutputType>
+    <!-- No native apphost: the CLI runs via `dotnet run` / `dotnet SeedCopilot.Demo.dll`, and nothing in the tool payload needs SeedCopilot.Demo.exe. -->
+    <UseAppHost>false</UseAppHost>
     <IsPackable>false</IsPackable>
     <Description>v1 reference adapter: SQLite mini-CMS and ledger implementing the SeedCopilot Core contracts, plus demo data.</Description>
   </PropertyGroup>

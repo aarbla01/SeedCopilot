@@ -59,6 +59,20 @@ public class PackagingMetadataTests
         Assert.Equal("SeedCopilot.Mcp", ServerJsonPackage().GetProperty("identifier").GetString());
     }
 
+    [Fact]
+    public void Mcp_HasProjectUrlIconAndTrimmedToolPayload()
+    {
+        var document = LoadXml("src/SeedCopilot.Mcp/SeedCopilot.Mcp.csproj");
+        Assert.Equal("https://github.com/aarbla01/SeedCopilot", Property(document, "PackageProjectUrl"));
+        Assert.Equal("icon.png", Property(document, "PackageIcon"));
+        Assert.Contains(document.Descendants("None"), element =>
+            ((string?)element.Attribute("Include") ?? string.Empty).EndsWith("icon.png", StringComparison.Ordinal)
+            && (string?)element.Attribute("Pack") == "true");
+        Assert.Contains(document.Descendants("Target"), element => (string?)element.Attribute("Name") == "TrimToolPayload");
+        Assert.True(File.Exists(Path.Combine(RepoRoot, "icon.png")));
+        Assert.Equal("false", Property(LoadXml("src/SeedCopilot.Demo/SeedCopilot.Demo.csproj"), "UseAppHost"));
+    }
+
     [Theory]
     [InlineData("src/SeedCopilot.Core/SeedCopilot.Core.csproj")]
     [InlineData("src/SeedCopilot.Demo/SeedCopilot.Demo.csproj")]

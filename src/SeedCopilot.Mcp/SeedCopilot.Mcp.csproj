@@ -10,6 +10,8 @@
     <PackageId>SeedCopilot.Mcp</PackageId>
 
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/aarbla01/SeedCopilot</PackageProjectUrl>
+    <PackageIcon>icon.png</PackageIcon>
     <Description>One-shot, ledger-tracked content seed migrations exposed as an MCP server.</Description>
   </PropertyGroup>
 
@@ -29,7 +31,17 @@
     <None Include="obj\server.json" Pack="true" PackagePath="/.mcp/" />
     <None Include="..\..\README.md" Pack="true" PackagePath="/" Link="README.md" />
     <None Include="..\..\PLAN.md" Pack="true" PackagePath="/" Link="PLAN.md" />
+    <None Include="..\..\icon.png" Pack="true" PackagePath="/" Link="icon.png" />
   </ItemGroup>
+
+  <Target Name="TrimToolPayload" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <!-- Keep native SQLite only for desktop/server RIDs the stdio tool realistically runs on; drop wasm/maccatalyst/exotic architectures. -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '^runtimes[\\/](?!win-x64[\\/]|win-x86[\\/]|win-arm64[\\/]|linux-x64[\\/]|linux-arm64[\\/]|linux-musl-x64[\\/]|linux-musl-arm64[\\/]|osx-x64[\\/]|osx-arm64[\\/]|win[\\/])'))" />
+      <!-- SeedCopilot.Demo is referenced for its adapter types; its CLI apphost/runtimeconfig are not needed in the tool payload. -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'SeedCopilot.Demo.exe' Or '%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'SeedCopilot.Demo.runtimeconfig.json'" />
+    </ItemGroup>
+  </Target>
 
   <UsingTask TaskName="StampServerJson" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>

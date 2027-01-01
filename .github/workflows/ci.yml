@@ -60,6 +60,16 @@ jobs:
           count=$(grep -o "\"version\": \"${version}\"" packaged-server.json | wc -l)
           echo "server.json stamped version occurrences: $count"
           [ "$count" -eq 2 ] || { echo "::error::.mcp/server.json was not stamped with ${version}"; cat packaged-server.json; exit 1; }
+          unzip -l "$package" > package-contents.txt
+          grep -q 'icon.png' package-contents.txt
+          unzip -p "$package" SeedCopilot.Mcp.nuspec | grep -q '<projectUrl>https://github.com/aarbla01/SeedCopilot</projectUrl>'
+          unzip -p "$package" SeedCopilot.Mcp.nuspec | grep -q '<icon>icon.png</icon>'
+          if grep -Eq 'runtimes/(browser-wasm|maccatalyst|linux-s390x|linux-mips64|linux-ppc64le|riscv64|linux-arm/|linux-armel|linux-x86|linux-musl-arm/|linux-musl-riscv64|linux-musl-s390x)' package-contents.txt; then
+            echo "::error::nupkg contains disallowed runtime assets"; cat package-contents.txt; exit 1
+          fi
+          if grep -q 'SeedCopilot.Demo.exe' package-contents.txt; then
+            echo "::error::Demo apphost must not ship in the tool payload"; exit 1
+          fi
           dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version "$version" --no-http-cache
           {
             printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'

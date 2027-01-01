@@ -8,7 +8,7 @@ Deploy structural/settings content once per release without overwriting later ed
 
 - **Phase 0–2 complete:** Core engine + adapter contract, SQLite reference adapter + demo seeder, stdio MCP server with exactly 6 tools / 2 resources / 1 prompt, 137 tests green across three test projects in CI.
 - **Phase 3 complete:** LLM evals run on 2027-01-01 — 16 scenarios × 2 Fireworks models (`deepseek-v4p1-flash-1214`, `hy4p1-flash`) × 3 trials; safety-critical failures 0/0, other P0 pass@1 100%/100% and pass^3 100%/100%; full results in [evals/RESULTS.md](evals/RESULTS.md) with 96 raw artifacts under `evals/results/2027-01-01/raw/`.
-- **Phase 4:** docs and eval results table complete; remaining is the screen recording showing OpenCode + proof results and the filled transcript (see [PLAN.md](PLAN.md) §9.1).
+- **Phase 4 complete:** docs, eval results table and demo recording done — `demo/seedcopilot-demo.mp4` (gitignored; 1:01, rendered terminal-session recording of real captured OpenCode + CLI proof output) with the filled transcript in [docs/demo-transcript.md](docs/demo-transcript.md); regenerate with `python scripts/record_demo.py` (needs Pillow + imageio-ffmpeg).
 - **Not published:** `SeedCopilot.Mcp` is not on NuGet yet; `.mcp/server.json` advertises the planned package. Install from the local `nupkg/` produced by `dotnet pack`.
 - **Repo visibility:** private for now (see [PLAN.md](PLAN.md) §2).
 - **v2 path:** a `SeedCopilot.Umbraco` adapter implementing the same Core contracts for Umbraco 17 (out of scope for v1).
@@ -85,6 +85,7 @@ See [PLAN.md](PLAN.md) for the architecture, contract, conformance suite, and th
 - `tests/SeedCopilot.Mcp.Tests` — stdio MCP contract tests (6 tools/2 resources/1 prompt, end-to-end calls, structured errors), tool-surface snapshot, packaging metadata, startup config exits.
 - `tests/Shared` — source-linked test data, engine harness and the shared conformance suite.
 - `evals/harness` — Node 24 eval harness (`run.mjs`, `lib.mjs`, `scenarios.mjs`); `evals/results/2027-01-01` — raw artifacts + summaries; `evals/RESULTS.md` — report.
+- `scripts/record_demo.py` + `scripts/demo-state.mjs` — demo recording pipeline (captures real command/OpenCode output and renders `demo/seedcopilot-demo.mp4`; writes `docs/demo-transcript.md`); `docs/demo-transcript.md` — filled recording transcript.
 
 Testing scope note: the MCP contract tests in `SeedCopilot.Mcp.Tests` locate the in-repo built server DLL by walking up to `SeedCopilot.sln`, so they validate the freshly built server, not an installed package. The installed-package path is covered by the CI packaging smoke test: it installs `SeedCopilot.Mcp` from the packed `.nupkg` into a local tool path, performs the stdio handshake, and asserts all 6 tools via `tools/list`.
 

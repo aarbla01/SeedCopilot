@@ -282,6 +282,7 @@ Six Core entry points (pure logic over `ISeedDataStore` + `CoreOptions`; no MCP,
 - No delete operation exists. No outbound network. No shell. No file writes outside `SEEDCOPILOT_SEEDS_DIR` (id regex + canonical-path containment + case-insensitive collision check for `scaffold_seed`).
 - Immutable seeds via checksum; applied rows cannot be edited or re-run.
 - Threat model documented in `docs/threat-model.md`: lethal trifecta — untrusted content (seed values/node names) + write capability; mitigations: ledger-gated one-shot writes, dry-run first, allowlist, read-only default, untrusted-content framing, no exfiltration path; prompt-injection fixture included in evals.
+- CI security checks: NuGet audit for direct + transitive packages with warnings-as-errors (`NuGetAuditMode=all` in `Directory.Build.props`), least-privilege workflow `permissions: contents: read`, no secrets in repo (`.env*` gitignored), packaging smoke only runs the packed tool, plus the refusal/path-containment/architecture tests above. Security-relevant tests are gated in the conformance/engine suites (C7, C12, E1, E4, E6) and evals E6–E9/E16.
 
 ## 7. Evals and testing
 
@@ -459,8 +460,8 @@ Checklist:
 - [x] Phase 0 — scaffold, package pinning, CI (tests + packaging smoke + zero-test guard), metadata tests.
 - [x] Phase 1 — M1: Core contracts, canonical JSON/checksum, seed model + loader tests (44 tests green; Core/CanonicalJson, Domain, SeedModel, SeedLoader, PathTools, SeedCopilotOptions).
 - [x] Phase 1 — M2: SQLite reference adapter (`SqliteDemoStore`/`SqliteApplySession`, rollback-capable, readonly-safe), demo seeder CLI (`dotnet run --project src/SeedCopilot.Demo -- init demo/site.db`), sample seeds in `content-seeds/`, in-memory fake store (both Rollback modes) + store-level tests (9 tests; 53 total). Note: `SeedCopilot.Demo` is `OutputType=Exe`; conformance C1–C12 land with the engine in M3.
-- [ ] Phase 1 — M3: Core services (plan/apply/status/scaffold/query/verify), renderers, conformance C1–C12 + engine tests E1–E8 (in progress).
-- [ ] Phase 2 — M4: MCP tools/resources/prompt, contract tests, packaging smoke, snapshot tests.
+- [x] Phase 1 — M3: Core services (`SeedEngine` plan/apply/status + drift, `SeedScaffolder`, `ContentQuery`, `ReleaseVerifier`), `SeedRenderer` with caps/fences, conformance C1–C12 (all 3 adapter modes) + engine tests E1–E5/E3 pagination/fence; 125 tests green. Deferred to M4: E6 startup-config exit tests and E8 fake-adapter contract tests. Engine deviations to know: `setOnce` skips writes whose normalized canonical value equals current (no-op rather than rewrite); `SeedRenderer` caps enforced in Core; `ContentQuery` cursor is base64 offset.
+- [ ] Phase 2 — M4: MCP tools/resources/prompt, contract tests, packaging smoke, snapshot tests (in progress).
 - [ ] Phase 3 — LLM evals (blocked on: user-provided model API keys; harness Node 24 ready).
 - [ ] Phase 4 — docs, demo script, polish; **screen recording required (§9.1: OpenCode + proof results)**, transcript `docs/demo-transcript.md`; repo visibility decision (user keeps private for now).
 

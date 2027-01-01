@@ -25,6 +25,16 @@ public sealed class InMemorySeedStore : ISeedDataStore
         set => _frozen = value;
     }
 
+    public Guid? FailSetValuesKey { get; set; }
+
+    public void SeedNode(ContentNode node)
+    {
+        lock (_nodes)
+        {
+            _nodes[node.Key] = CloneNode(node);
+        }
+    }
+
     public Task<ContentSchema> GetSchemaAsync(CancellationToken ct) => Task.FromResult(_schema);
 
     public Task<bool> PingAsync(CancellationToken ct) => Task.FromResult(true);
@@ -187,6 +197,11 @@ public sealed class InMemorySeedStore : ISeedDataStore
 
         public Task SetValuesAsync(Guid key, string? culture, IReadOnlyDictionary<string, JsonElement> values, CancellationToken ct)
         {
+            if (_store.FailSetValuesKey == key)
+            {
+                throw new SeedCopilotException(ErrorCodes.UnknownPath, "Injected adapter failure while writing values.", "Simulated mid-seed failure.");
+            }
+
             if (!_staged.TryGetValue(key, out var node))
             {
                 throw new SeedCopilotException(ErrorCodes.UnknownPath, $"Node '{key}' does not exist.", "Ensure the node exists before setting values.");

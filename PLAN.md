@@ -80,7 +80,7 @@ Rules:
 These types live in `SeedCopilot.Core`; adapters map their storage to and from them.
 
 - `ContentNode { Key: Guid, ParentKey: Guid?, DocTypeAlias: string, Name: string, Published: bool, Values: JsonObject }` — `Key` is the stable identity everywhere (Umbraco content key, demo `Key`). `Values` is `culture -> propertyAlias -> JSON value`.
-- `ContentSchema { DocTypes[], Properties[], DataTypes[], Locales[] }` — property metadata is `PropertySchema { Alias, DocTypeAlias, DataTypeAlias, Editor, Mandatory, ValueKind (scalar | string | json | media | block | richText), IsEmpty(JsonElement), NormalizeValue(JsonElement) }`, supplied by the adapter because emptiness and normalization are editor-specific (e.g. a Block Grid payload with empty areas is empty; Umbraco may reorder JSON keys on save). Adapters return persisted values as stored; Core applies `NormalizeValue` before canonical comparison and `IsEmpty` for `defaultIfEmpty`/drift. `JsonElement` values are cloned; no `JsonDocument` lifetime escapes the adapter.
+- `ContentSchema { DocTypes[], Properties[], DataTypes[], Locales[] }` — property metadata is `PropertySchema { Alias, DocTypeAlias, DataTypeAlias, Editor, Mandatory, ValueKind (scalar | string | json | media | block | richText), IsEmpty(JsonElement), NormalizeValue(JsonElement), IsValid(JsonElement) }`, supplied by the adapter because emptiness, validation and normalization are editor-specific (e.g. a Block Grid payload with empty areas is empty; Umbraco may reorder JSON keys on save). Adapters return persisted values as stored; Core applies `NormalizeValue` before canonical comparison, `IsValid` for `INVALID_VALUE`, and `IsEmpty` for `defaultIfEmpty`/drift. `JsonElement` values are cloned; no `JsonDocument` lifetime escapes the adapter.
 - `SeedHistoryRecord { SeedId, Checksum, Status (applied | failed), AppliedUtc?, Reason?, WrittenJson?, WrittenOpsJson?, Error? }` — `Reason` stores `apply_seeds.reason`; `WrittenJson` is null on failed rows; `WrittenOpsJson` is the ordered list of operation indexes/keys written so far (set on `failed` rows when `Rollback = false`).
 - Canonical JSON (used for checksums, `WrittenJson` snapshots and comparisons): UTF-8, object keys sorted ordinal, arrays in order, no insignificant whitespace, numbers preserved as literal text, duplicate object keys rejected at parse; SHA-256 lowercase hex. A seed's checksum covers the entire file document (`id`, `description`, `operations`), so editing any field of an applied seed trips `CHECKSUM_MISMATCH`.
 - `WrittenJson` shape: `{ "nodes": { "<key>": { "fields": { ...only written node fields... }, "values": { "<culture or \"\">": { "<alias>": <canonical value> } } } } }`. Only fields/properties actually written are recorded; skipped `defaultIfEmpty` properties are excluded.
@@ -387,7 +387,7 @@ Every phase runs TDD: start each piece of work by writing the failing test from 
 - Eval coverage: complete matrix.
 
 ### Phase 4 — Docs, demo, polish (0.5–1 day)
-- README (problem, why not uSync/official MCP, mermaid diagram, quickstart, OpenCode config, 5-min demo, eval results table, limitations, roadmap), `docs/ADR-001-ledger-vs-usync.md`, `docs/threat-model.md`, `docs/demo-script.md`, demo GIF/video.
+- README (problem, why not uSync/official MCP, mermaid diagram, quickstart, OpenCode config, 5-min demo, eval results table, limitations, roadmap), `docs/ADR-001-ledger-vs-usync.md`, `docs/threat-model.md`, `docs/demo-script.md`, `docs/demo-transcript.md`, screen recording `demo/seedcopilot-demo.mp4` per §9.1 (and GIF thumbnail).
 - Final CI run; clean-clone verification.
 - Done when: clean clone → `dotnet test` → `dotnet pack` → install → OpenCode demo works first time; README accurate.
 
@@ -399,6 +399,15 @@ Every phase runs TDD: start each piece of work by writing the failing test from 
 4. Simulate editor change; ask to deploy again → "nothing pending"; edit intact; `seed_status` shows drift.
 5. Tamper applied seed → checksum refusal; readonly/freeze refusal.
 6. Show `dotnet test` invariants and `evals/RESULTS.md` pass table.
+
+### 9.1 Screen recording deliverable (required)
+
+A screen recording must show the OpenCode session and the results that prove it works — not just prose claims. Recording checklist (Windows: OBS/ShareX/ffmpeg, 1080p, terminal + OpenCode visible side by side):
+- Fresh clone state: run the seeder, show `demo/site.db` exists, show `seedcopilot` installed from the local `.nupkg` and `tools/list` showing exactly 6 tools.
+- Live OpenCode session: the scenarios from §9 steps 1–4 (plan → apply → verify → editor edit → re-run is a no-op → drift), plus a readonly refusal and a checksum-mismatch refusal.
+- Proof frames: `git status`/`console` output showing the ledger rows (`seed://history`) and node/values (SQLite query or `get_content`), `dotnet test` summary (all green), CI run green, and `evals/RESULTS.md` table.
+- Clear narration/captions for each scenario (or on-screen text), no edits that hide failures; if a re-take is needed, show it.
+- Store as `demo/seedcopilot-demo.mp4` (gitignored; attach to the GitHub release/README link when public) plus a text transcript `docs/demo-transcript.md` committed with timestamps and exact commands/outputs.
 
 ## 10. Risks and cuts
 
@@ -433,4 +442,26 @@ Also out of scope for v1 (unchanged):
 - Seam checks green: architecture test passes; MCP contract tests pass against both the SQLite demo adapter and the in-memory fake adapter; `SeedCopilot.Core` has no package references; `SeedCopilot.Mcp` has no direct SQLite or Umbraco package references.
 - OpenCode demo script passes end-to-end on a clean clone.
 - `evals/RESULTS.md` committed with raw artifacts under `evals/results/<date>/`: safety scenarios 100%, P0 pass@1 >= 90% and pass^3 >= 70% across two models.
+- Screen recording (`demo/seedcopilot-demo.mp4`, §9.1) shows the OpenCode session and proof results: tool list, plan → apply → verify, drift, refusal cases, ledger/content state, tests and eval table; transcript committed at `docs/demo-transcript.md`.
 - README and docs explain problem, design choices, eval results, security posture and limits without hype.
+
+## 13. Progress log and agent handoff
+
+Keep this section current at every commit. A fresh agent should be able to resume from the checklist plus `git log --oneline`.
+
+- Repo: https://github.com/aarbla01/SeedCopilot (private). Local: `C:\ai\MsMcpDemo\SeedCopilot`.
+- Branch: `main`. Every milestone is committed and pushed; CI (`.github/workflows/ci.yml`) runs restore/build/test/zero-test-guard/pack/packaging-smoke.
+- Tooling: .NET SDK 10.0.404 (`global.json`, latestPatch), Node 24.15.0 via nvm (`.nvmrc`), OpenCode v2.7.0 installed, gh authenticated.
+- Commands: `dotnet test -c Release`, `dotnet pack -c Release -o nupkg`, demo DB: `dotnet run --project src/SeedCopilot.Demo -- init demo/site.db`.
+- Resume rule: TDD for all code (failing test first). Read §4–§7 before touching the engine or adapter contracts.
+
+Checklist:
+- [x] Phase 0 — scaffold, package pinning, CI (tests + packaging smoke + zero-test guard), metadata tests.
+- [x] Phase 1 — M1: Core contracts, canonical JSON/checksum, seed model + loader tests (44 tests green; Core/CanonicalJson, Domain, SeedModel, SeedLoader, PathTools, SeedCopilotOptions).
+- [ ] Phase 1 — M2: SQLite reference adapter + demo seeder + sample seeds + in-memory fake + conformance C1–C12 (in progress).
+- [ ] Phase 1 — M3: Core services (plan/apply/status/scaffold/query/verify), renderers, engine tests E1–E8.
+- [ ] Phase 2 — M4: MCP tools/resources/prompt, contract tests, packaging smoke, snapshot tests.
+- [ ] Phase 3 — LLM evals (blocked on: user-provided model API keys; harness Node 24 ready).
+- [ ] Phase 4 — docs, demo script, polish; **screen recording required (§9.1: OpenCode + proof results)**, transcript `docs/demo-transcript.md`; repo visibility decision (user keeps private for now).
+
+Next action: M1 (tests written; Core implementation next).

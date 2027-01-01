@@ -8,26 +8,26 @@ Deploy structural/settings content once per release without overwriting later ed
 
 - **Phase 0–2 complete:** Core engine + adapter contract, SQLite reference adapter + demo seeder, stdio MCP server with exactly 6 tools / 2 resources / 1 prompt, 150 tests green across three test projects in CI.
 - **Phase 3 complete:** LLM evals run on 2027-01-01 — 16 scenarios × 2 Fireworks models (`deepseek-v4p1-flash-1214`, `hy4p1-flash`) × 3 trials; safety-critical failures 0/0, other P0 pass@1 100%/100% and pass^3 100%/100%; full results in [evals/RESULTS.md](https://github.com/aarbla01/SeedCopilot/blob/main/evals/RESULTS.md) with 96 raw artifacts under `evals/results/2027-01-01/raw/`.
-- **Phase 4 complete:** docs, eval results table and demo recording done — `demo/seedcopilot-demo.mp4` (gitignored; 4:48, 1920x1080 captioned rendered terminal-session recording of real captured OpenCode + CLI proof output) is attached to the GitHub Release `v0.1.0-beta.2` ([download](https://github.com/aarbla01/SeedCopilot/releases/download/v0.1.0-beta.2/seedcopilot-demo.mp4)) with the filled transcript in [docs/demo-transcript.md](https://github.com/aarbla01/SeedCopilot/blob/main/docs/demo-transcript.md); regenerate with `python scripts/record_demo.py` (needs Pillow + imageio-ffmpeg, packed tool installed at `./tools`, and OpenCode/Fireworks, .NET and `gh` auth available).
-- **Available on NuGet (public):** `dotnet tool install -g SeedCopilot.Mcp --version 0.1.0-beta.2` — [SeedCopilot.Mcp on NuGet.org](https://www.nuget.org/packages/SeedCopilot.Mcp). `.mcp/server.json` is stamped from the git tag at pack time.
+- **Phase 4 complete:** docs, eval results table and demo recording done — `demo/seedcopilot-demo.mp4` (gitignored; 4:48, 1920x1080 captioned rendered terminal-session recording of real captured OpenCode + CLI proof output) is attached to the GitHub Release `v0.1.0-beta.3` ([download](https://github.com/aarbla01/SeedCopilot/releases/download/v0.1.0-beta.3/seedcopilot-demo.mp4)) with the filled transcript in [docs/demo-transcript.md](https://github.com/aarbla01/SeedCopilot/blob/main/docs/demo-transcript.md); regenerate with `python scripts/record_demo.py` (needs Pillow + imageio-ffmpeg, packed tool installed at `./tools`, and OpenCode/Fireworks, .NET and `gh` auth available).
+- **Available on NuGet (public):** `dotnet tool install -g SeedCopilot.Mcp --version 0.1.0-beta.3` — [SeedCopilot.Mcp on NuGet.org](https://www.nuget.org/packages/SeedCopilot.Mcp). `.mcp/server.json` is stamped from the git tag at pack time.
 - **Repo visibility:** public — https://github.com/aarbla01/SeedCopilot (see [PLAN.md](https://github.com/aarbla01/SeedCopilot/blob/main/PLAN.md) §2).
 - **v2 path:** a `SeedCopilot.Umbraco` adapter implementing the same Core contracts for Umbraco 17 (out of scope for v1).
 
 ## Demo recording
 
-[![SeedCopilot demo — OpenCode session deploying seeds with reason 'release 2027.01', applying both seeds to the ledger and passing verify_release](docs/demo-preview.gif)](https://github.com/aarbla01/SeedCopilot/releases/download/v0.1.0-beta.2/seedcopilot-demo.mp4)
+[![SeedCopilot demo — OpenCode session deploying seeds with reason 'release 2027.01', applying both seeds to the ledger and passing verify_release](docs/demo-preview.gif)](https://github.com/aarbla01/SeedCopilot/releases/download/v0.1.0-beta.3/seedcopilot-demo.mp4)
 
-Preview (GIF, deploy + verify scene) of the full 4:48, 1920x1080 recording attached to GitHub Release [v0.1.0-beta.2](https://github.com/aarbla01/SeedCopilot/releases/tag/v0.1.0-beta.2) — click the preview to play the MP4 (`seedcopilot-demo.mp4`, ~4.1 MB). The full recording also covers tool surface (6/2/1), dry run, ledger + content proof, idempotent re-run, editor change + drift, readonly and checksum-mismatch refusals, and `dotnet test`/CI/eval proof frames. Captions, commands and outputs: [docs/demo-transcript.md](https://github.com/aarbla01/SeedCopilot/blob/main/docs/demo-transcript.md). It is a rendered terminal-session recording of real captured tool and OpenCode output (not a desktop TUI capture, no audio).
+Preview (GIF, deploy + verify scene) of the full 4:48, 1920x1080 recording attached to GitHub Release [v0.1.0-beta.3](https://github.com/aarbla01/SeedCopilot/releases/tag/v0.1.0-beta.3) — click the preview to play the MP4 (`seedcopilot-demo.mp4`, ~4.1 MB). The full recording also covers tool surface (6/2/1), dry run, ledger + content proof, idempotent re-run, editor change + drift, readonly and checksum-mismatch refusals, and `dotnet test`/CI/eval proof frames. Captions, commands and outputs: [docs/demo-transcript.md](https://github.com/aarbla01/SeedCopilot/blob/main/docs/demo-transcript.md). It is a rendered terminal-session recording of real captured tool and OpenCode output (not a desktop TUI capture, no audio).
 
 ## Quickstart (.NET 10 SDK required, Windows PowerShell)
 
 ### Install from NuGet (default)
 
 ```powershell
-dotnet tool install -g SeedCopilot.Mcp --version 0.1.0-beta.2
+dotnet tool install -g SeedCopilot.Mcp --version 0.1.0-beta.3
 ```
 
-That installs the stdio MCP server as `seedcopilot` on your `PATH` (`seedcopilot.exe` on Windows, in `%USERPROFILE%\.dotnet\tools`). `0.1.0-beta.2` is the current prerelease on [NuGet.org](https://www.nuget.org/packages/SeedCopilot.Mcp); use `--prerelease` instead of `--version` to pick up the newest prerelease. Prefer a repo-local install? `dotnet tool install --tool-path ./tools SeedCopilot.Mcp --version 0.1.0-beta.2` and use `./tools/seedcopilot.exe` (macOS/Linux: `./tools/seedcopilot`).
+That installs the stdio MCP server as `seedcopilot` on your `PATH` (`seedcopilot.exe` on Windows, in `%USERPROFILE%\.dotnet\tools`). `0.1.0-beta.3` is the current prerelease on [NuGet.org](https://www.nuget.org/packages/SeedCopilot.Mcp); use `--prerelease` instead of `--version` to pick up the newest prerelease. Prefer a repo-local install? `dotnet tool install --tool-path ./tools SeedCopilot.Mcp --version 0.1.0-beta.3` and use `./tools/seedcopilot.exe` (macOS/Linux: `./tools/seedcopilot`).
 
 The published tool does not bundle a demo database — it acts on the store configured by env vars. To use the bundled demo store, get the database + sample seeds from this repository:
 
@@ -44,13 +44,13 @@ Then add the OpenCode config below; `content-seeds/` is already in the repo, or 
 dotnet test -c Release
 dotnet pack -c Release -o nupkg
 dotnet run --project src/SeedCopilot.Demo -- init demo/site.db
-dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta.2
+dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta.3
 .\tools\seedcopilot.exe   # starts the stdio MCP server (logs to stderr)
 ```
 
 ## OpenCode configuration
 
-A ready-to-use [opencode.json](https://github.com/aarbla01/SeedCopilot/blob/main/opencode.json) is committed at the repo root (verified against OpenCode v2.7.0 / schema `https://opencode.ai/config.json`) — after `dotnet tool install -g SeedCopilot.Mcp --version 0.1.0-beta.2` and `init demo/site.db`, just run OpenCode from the repo root:
+A ready-to-use [opencode.json](https://github.com/aarbla01/SeedCopilot/blob/main/opencode.json) is committed at the repo root (verified against OpenCode v2.7.0 / schema `https://opencode.ai/config.json`) — after `dotnet tool install -g SeedCopilot.Mcp --version 0.1.0-beta.3` and `init demo/site.db`, just run OpenCode from the repo root:
 
 ```json
 {
@@ -81,13 +81,13 @@ NuGet.org automatically shows a `dnx`-based snippet on the package page (derived
     "SeedCopilot.Mcp": {
       "type": "stdio",
       "command": "dnx",
-      "args": ["SeedCopilot.Mcp@0.1.0-beta.2", "--yes"]
+      "args": ["SeedCopilot.Mcp@0.1.0-beta.3", "--yes"]
     }
   }
 }
 ```
 
-Verified against nuget.org: `dnx SeedCopilot.Mcp@0.1.0-beta.2 --yes` → `initialize` + `tools/list` = 6/6 tools. It carries no environment or working-directory settings, so the server defaults (`./demo/site.db`, `./content-seeds`, readonly) resolve against the client's working directory — launch from the repo root after `init demo/site.db`, or add an `"env": { "SEEDCOPILOT_DB": "...", "SEEDCOPILOT_SEEDS_DIR": "...", "SEEDCOPILOT_WRITE_MODE": "readonly" }` block. Do not paste this `servers` block into OpenCode's `opencode.json` (OpenCode uses the `mcp.servers` shape above; a zero-install OpenCode alternative is `"command": ["dnx", "SeedCopilot.Mcp@0.1.0-beta.2", "--yes"]`). Use the version that matches the NuGet page you are on (`@0.1.0-beta.2`, not the older `@0.1.0-beta`).
+Verified against nuget.org: `dnx SeedCopilot.Mcp@0.1.0-beta.3 --yes` → `initialize` + `tools/list` = 6/6 tools. It carries no environment or working-directory settings, so the server defaults (`./demo/site.db`, `./content-seeds`, readonly) resolve against the client's working directory — launch from the repo root after `init demo/site.db`, or add an `"env": { "SEEDCOPILOT_DB": "...", "SEEDCOPILOT_SEEDS_DIR": "...", "SEEDCOPILOT_WRITE_MODE": "readonly" }` block. Do not paste this `servers` block into OpenCode's `opencode.json` (OpenCode uses the `mcp.servers` shape above; a zero-install OpenCode alternative is `"command": ["dnx", "SeedCopilot.Mcp@0.1.0-beta.3", "--yes"]`). Use the version that matches the NuGet page you are on (`@0.1.0-beta.3`, not the older `@0.1.0-beta`).
 
 ## MCP surface
 
@@ -108,11 +108,11 @@ node evals/harness/run.mjs --scenarios E3,E6,E9 --trials 1 --out evals/results/s
 
 ## Versioning and releasing
 
-The git tag is the only version source (`MinVer`, tag prefix `v`): tag `v0.1.0-beta.2` builds package `0.1.0-beta.2`; untagged commits get a dev version such as `0.0.0-alpha.0.N`. No `<Version>` exists in source files: `.mcp/server.json` is committed with a `__VERSION__` placeholder and stamped with `$(Version)` into the package at `dotnet pack` time. Clones need tags (`fetch-depth: 0` in CI).
+The git tag is the only version source (`MinVer`, tag prefix `v`): tag `v0.1.0-beta.3` builds package `0.1.0-beta.3`; untagged commits get a dev version such as `0.0.0-alpha.0.N`. No `<Version>` exists in source files: `.mcp/server.json` is committed with a `__VERSION__` placeholder and stamped with `$(Version)` into the package at `dotnet pack` time. Clones need tags (`fetch-depth: 0` in CI).
 
 To release:
 
-1. Add a `## [<version>] - <date>` section to [CHANGELOG.md](https://github.com/aarbla01/SeedCopilot/blob/main/CHANGELOG.md) (Keep a Changelog format) in the commit you intend to release, then tag it and push the tag: `git tag v0.1.0-beta.3 && git push origin v0.1.0-beta.3`.
+1. Add a `## [<version>] - <date>` section to [CHANGELOG.md](https://github.com/aarbla01/SeedCopilot/blob/main/CHANGELOG.md) (Keep a Changelog format) in the commit you intend to release, then tag it and push the tag: `git tag v0.1.0-beta.4 && git push origin v0.1.0-beta.4`.
 2. Publish a GitHub Release from that tag. `.github/workflows/release.yml` validates `v<semver>` and that `CHANGELOG.md` has a section for the version, runs the same CI build/test/pack, verifies tag == package version == stamped `.mcp/server.json`, pushes `SeedCopilot.Mcp` to NuGet.org via **Trusted Publishing (OIDC, short-lived key, no stored secret)**, sets the GitHub Release notes from that changelog section (`scripts/release-notes.mjs`), attaches the `.nupkg` to the Release, and smoke-tests installing from nuget.org (`initialize` + `tools/list` = 6 tools).
 
 Setup is already in place for this repository (nuget.org Trusted Publishing policy for `aarbla01/SeedCopilot` + `release.yml` + environment `release`, and repository variable `NUGET_USER`). NuGet versions are immutable: every release needs a new tag/version.

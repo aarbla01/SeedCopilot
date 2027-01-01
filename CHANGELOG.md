@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0-beta.3] - 2027-01-01
+
+### Added
+
+- Ledger integrity: `seed_status` reports `Missing seed files` and `Seed file errors`; `verify_release` adds a `missing_applied_seeds` check that fails when an applied ledger row has no seed file on disk (conformance C13 across SQLite + both fake stores).
+- MCP error boundary: unexpected non-domain failures (corrupt SQLite, IO errors, adapter bugs) now return sanitized `INTERNAL_ERROR` tool results (`isError: true`; details logged to stderr) instead of protocol errors or stack/path leakage.
+- `STORE_BUSY` error code for SQLite write-lock contention (`BEGIN IMMEDIATE` sessions); `apply_seeds` is serialized per engine so concurrent callers skip already-applied seeds.
+- Robustness tests: parent-cycle/depth protection in path building (`STORE_UNAVAILABLE`), unreadable seed files mapped to `INVALID_SEED`, Unicode NFC slug normalization (plus aligned eval slugify), concurrent apply and SQLite lock-contention tests.
+- README: embedded demo recording GIF preview (click-through to the release MP4), simplified OpenCode config backed by the committed `opencode.json`, and an "Other MCP clients (dnx)" section explaining the nuget.org snippet.
+
+### Changed
+
+- `scaffold_seed` now honors `SEEDCOPILOT_WRITE_MODE=apply` and the freeze switch: refused with `WRITE_MODE_READONLY` / `WRITE_FROZEN` in readonly/frozen sessions, and creates seed files atomically (`FileMode.CreateNew`).
+- Tool descriptions for `scaffold_seed` and `verify_release` updated (tool-surface snapshot regenerated); deterministic suite now has 150 tests (Core 99, Demo 30, Mcp 21).
+- `scripts/record_demo.py` derives the package version from the git tag and no longer hard-codes a test count; docs current references aligned to `0.1.0-beta.3`.
+- Eval harness path sanitizer no longer corrupts `https://` URLs; 39 affected raw eval artifacts repaired.
+
 ## [0.1.0-beta.2] - 2027-01-01
 
 ### Changed

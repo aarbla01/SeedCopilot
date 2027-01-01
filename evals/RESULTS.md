@@ -65,7 +65,7 @@ Prerequisites: .NET 10 SDK (10.0.404), Node 24+, OpenCode v2.7.0 with a provider
 ```powershell
 dotnet build -c Release
 dotnet pack -c Release -o nupkg
-dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta.2
+dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta.3
 node evals/harness/run.mjs --out evals/results/2027-01-01 --label main
 ```
 

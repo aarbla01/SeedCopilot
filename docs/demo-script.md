@@ -6,7 +6,7 @@ All commands run from the repository root (`SeedCopilot/`) with the .NET 10 SDK 
 ```powershell
 dotnet pack -c Release -o nupkg
 dotnet run --project src/SeedCopilot.Demo -- init demo/site.db
-dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta.2
+dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta.3
 ```
 Configure OpenCode with the `seedcopilot` local MCP server from the README (`SEEDCOPILOT_WRITE_MODE=apply` for the apply segment; readonly for refusal segments).
 

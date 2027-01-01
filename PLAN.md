@@ -25,6 +25,7 @@ Interview talking points baked in: why not uSync; why not the official Umbraco M
 | Evals | Custom Node harness (Node 24+, built-in `node:sqlite`) + OpenCode headless as the client; promptfoo dropped — red-team/injection fixtures run in the same harness |
 | Project name | `SeedCopilot` (projects: `SeedCopilot.Core`, `SeedCopilot.Mcp` (the only packed tool), `SeedCopilot.Demo`, `SeedCopilot.Tests`; v2 adds `SeedCopilot.Umbraco`, `SeedCopilot.Cli`; Core/Demo are bundled inside the tool package, not published separately) |
 | Demo content | Fabricated mini-CMS (`siteSettings`, `bannerSettings`, `homePage`, `navigationRoot`, `helpPage`); no client schema or code |
+| Repo visibility | Private for now; revisit before interview/demo (Phase 4) |
 | License | MIT |
 
 Deliberately absent: EF Core, Dapper, Serilog, MediatR, AutoMapper, CLI framework, `HttpClient` (zero outbound network in v1), Umbraco/Management API packages (v2 adapter only).
@@ -256,6 +257,22 @@ Contract rules:
 - Target-app write guards are honored, never bypassed: env freeze and `IsWriteFrozenAsync` are checked in preflight before a session opens, and adapter writes use the target app's validated content APIs (v1 demo store; v2 Umbraco content APIs), never raw database writes.
 - Policy/preflight refusals write no ledger row. Execution failures always end through `FailAsync`; a `failed` row is exactly the seed being attempted, and `CommitAsync`/`FailAsync` are the only ways a session ends.
 - Each adapter ships a conformance-test fixture; passing the §7.1 adapter conformance suite against a disposable target is the acceptance gate for any new adapter.
+
+### 5.5 Core API and tool mapping
+
+Six Core entry points (pure logic over `ISeedDataStore` + `CoreOptions`; no MCP, no DB packages). The Mcp layer parses arguments, calls one method, and renders the result markdown; Core failures throw `SeedCopilotException(code, message, hint)` which Mcp maps to an `isError: true` result (§5.3).
+
+| Tool | Core call | Request → Result |
+|---|---|---|
+| `plan_seeds` | `SeedEngine.PlanAsync` | `PlanRequest { SeedIds? }` → `PlanResult { Seeds[] { Id, Checksum, Status (pending \| failed \| applied \| checksum_mismatch), Operations[] { Index, Op, TargetPath, Action (create \| update \| noop \| conflict), Changed[] (Alias, Old?, New?) }, Warnings[] }, Errors[] }` |
+| `apply_seeds` | `SeedEngine.ApplyAsync` | `ApplyRequest { SeedIds?, Reason? }` → `ApplyResult { Applied[] (Id, NodeKeys[], WrittenCount), Failed? { Id, Error, WrittenOps? }, Skipped[] }`; preflight refusals throw before any write |
+| `seed_status` | `SeedEngine.StatusAsync` | `StatusRequest { IncludeDrift }` → `StatusResult { Totals (applied, pending, failed), ChecksumMismatches[], Drift[] { NodeKey, Path, Alias, Kind (changed \| node_missing \| property_removed), Expected, Actual? }, LastApply? }` |
+| `scaffold_seed` | `SeedScaffolder.ScaffoldAsync` | `ScaffoldRequest { Id, Description, DocType, ParentPath, Name, Values, Mode, Culture? }` → `ScaffoldResult { FilePath, SeedId, CanonicalJson }` |
+| `get_content` | `ContentQuery.GetAsync` | `ContentQueryRequest { Path?, Key?, DocType?, IncludeValues, Limit, Cursor? }` → `ContentQueryResult { Nodes[], NextCursor?, Truncated }` |
+| `verify_release` | `ReleaseVerifier.VerifyAsync` | `Unit` → `VerifyResult { Overall (pass \| warn \| fail), Checks[] { Name, Status, Detail } }` |
+
+- Resources: `seed://history` renders `ISeedDataStore.ListHistoryAsync` (id, status, appliedUtc, checksum prefix); `schema://content-model` renders `ISeedDataStore.GetSchemaAsync` plus allowed/required types from `CoreOptions`. The prompt is static text.
+- DTO field names match tool input names so Mcp mapping stays mechanical; output caps (§5.3) are enforced in Core renderers so budgets are unit-testable without MCP.
 
 ## 6. Guardrails and security
 

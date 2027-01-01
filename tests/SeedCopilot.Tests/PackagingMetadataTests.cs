@@ -67,6 +67,20 @@ public class PackagingMetadataTests
         Assert.Equal("seedcopilot", Property(document, "ToolCommandName"));
     }
 
+    [Theory]
+    [InlineData("README.md")]
+    [InlineData("PLAN.md")]
+    public void Mcp_PacksRepositoryDocsReferencedByReadme(string fileName)
+    {
+        var document = LoadXml("src/SeedCopilot.Mcp/SeedCopilot.Mcp.csproj");
+
+        Assert.Equal("README.md", Property(document, "PackageReadmeFile"));
+        Assert.Contains(document.Descendants("None"), element =>
+            (string?)element.Attribute("Pack") == "true"
+            && ((string?)element.Attribute("Include") ?? string.Empty).EndsWith(fileName, StringComparison.OrdinalIgnoreCase)
+            && (string?)element.Attribute("PackagePath") == "/");
+    }
+
     [Fact]
     public void Core_HasNoPackageReferences()
     {

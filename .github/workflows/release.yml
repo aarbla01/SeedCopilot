@@ -24,6 +24,8 @@ jobs:
     outputs:
       version: ${{ steps.tag.outputs.version }}
     steps:
+      - uses: actions/checkout@v7
+
       - name: Validate release tag (v<semver>)
         id: tag
         run: |
@@ -35,6 +37,9 @@ jobs:
           fi
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
           echo "Release tag $tag -> package version ${tag#v}"
+
+      - name: Validate CHANGELOG.md has a section for this version
+        run: node scripts/release-notes.mjs "${{ github.event.release.tag_name }}" > /dev/null
 
   build:
     needs: version
@@ -105,10 +110,18 @@ jobs:
       VERSION: ${{ needs.verify-and-publish.outputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
           name: nupkg
           path: nupkg
+
+      - name: Set GitHub Release notes from CHANGELOG.md
+        run: |
+          set -euo pipefail
+          node scripts/release-notes.mjs "${{ github.event.release.tag_name }}" > release-notes.md
+          gh release edit "${{ github.event.release.tag_name }}" --notes-file release-notes.md --repo "${{ github.repository }}"
 
       - name: Upload nupkg to the GitHub Release
         run: gh release upload "${{ github.event.release.tag_name }}" "nupkg/SeedCopilot.Mcp.${VERSION}.nupkg" --clobber --repo "${{ github.repository }}"

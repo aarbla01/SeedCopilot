@@ -92,8 +92,8 @@ The git tag is the only version source (`MinVer`, tag prefix `v`): tag `v0.1.0-b
 
 To release:
 
-1. Tag the commit and push the tag: `git tag v0.1.0-beta.3 && git push origin v0.1.0-beta.3`
-2. Publish a GitHub Release from that tag. `.github/workflows/release.yml` validates `v<semver>`, runs the same CI build/test/pack, verifies tag == package version == stamped `.mcp/server.json`, pushes `SeedCopilot.Mcp` to NuGet.org via **Trusted Publishing (OIDC, short-lived key, no stored secret)**, attaches the `.nupkg` to the Release, and smoke-tests installing from nuget.org (`initialize` + `tools/list` = 6 tools).
+1. Add a `## [<version>] - <date>` section to [CHANGELOG.md](https://github.com/aarbla01/SeedCopilot/blob/main/CHANGELOG.md) (Keep a Changelog format) in the commit you intend to release, then tag it and push the tag: `git tag v0.1.0-beta.3 && git push origin v0.1.0-beta.3`.
+2. Publish a GitHub Release from that tag. `.github/workflows/release.yml` validates `v<semver>` and that `CHANGELOG.md` has a section for the version, runs the same CI build/test/pack, verifies tag == package version == stamped `.mcp/server.json`, pushes `SeedCopilot.Mcp` to NuGet.org via **Trusted Publishing (OIDC, short-lived key, no stored secret)**, sets the GitHub Release notes from that changelog section (`scripts/release-notes.mjs`), attaches the `.nupkg` to the Release, and smoke-tests installing from nuget.org (`initialize` + `tools/list` = 6 tools).
 
 Setup is already in place for this repository (nuget.org Trusted Publishing policy for `aarbla01/SeedCopilot` + `release.yml` + environment `release`, and repository variable `NUGET_USER`). NuGet versions are immutable: every release needs a new tag/version.
 

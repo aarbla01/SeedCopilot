@@ -92,17 +92,32 @@ public class PackagingMetadataTests
     }
 
     [Theory]
-    [InlineData("README.md")]
-    [InlineData("PLAN.md")]
-    public void Mcp_PacksRepositoryDocsReferencedByReadme(string fileName)
+    [InlineData("README.pack.md", null, "/README.md")]
+    [InlineData("PLAN.md", "PLAN.md", "/")]
+    public void Mcp_PacksRepositoryDocsReferencedByReadme(string includeSuffix, string? linkName, string packagePath)
     {
         var document = LoadXml("src/SeedCopilot.Mcp/SeedCopilot.Mcp.csproj");
 
         Assert.Equal("README.md", Property(document, "PackageReadmeFile"));
         Assert.Contains(document.Descendants("None"), element =>
             (string?)element.Attribute("Pack") == "true"
-            && ((string?)element.Attribute("Include") ?? string.Empty).EndsWith(fileName, StringComparison.OrdinalIgnoreCase)
-            && (string?)element.Attribute("PackagePath") == "/");
+            && ((string?)element.Attribute("Include") ?? string.Empty).EndsWith(includeSuffix, StringComparison.OrdinalIgnoreCase)
+            && (string?)element.Attribute("Link") == linkName
+            && (string?)element.Attribute("PackagePath") == packagePath);
+    }
+
+    [Fact]
+    public void PackageReadme_IsTransformedFromRelativeLinksAtPackTime()
+    {
+        var csproj = LoadXml("src/SeedCopilot.Mcp/SeedCopilot.Mcp.csproj");
+        Assert.Contains(csproj.Descendants("Target"), element => (string?)element.Attribute("Name") == "PreparePackageReadme");
+        Assert.Contains(csproj.Descendants("TransformPackageReadme"), _ => true);
+
+        var readme = File.ReadAllText(Path.Combine(RepoRoot, "README.md"));
+        Assert.Contains("(docs/demo-preview.gif)", readme);
+        Assert.True(File.Exists(Path.Combine(RepoRoot, "docs", "demo-preview.gif")));
+        Assert.DoesNotContain("](PLAN.md)", readme);
+        Assert.DoesNotContain("](evals/RESULTS.md)", readme);
     }
 
     [Fact]

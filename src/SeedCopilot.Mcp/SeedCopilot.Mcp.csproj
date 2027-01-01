@@ -29,10 +29,33 @@
   <ItemGroup>
     <!-- .mcp/server.json is a template (__VERSION__ placeholder); the package gets a copy stamped with $(Version) from the git tag (MinVer). -->
     <None Include="obj\server.json" Pack="true" PackagePath="/.mcp/" />
-    <None Include="..\..\README.md" Pack="true" PackagePath="/" Link="README.md" />
+    <!-- README is transformed at pack time (relative links/images -> absolute GitHub URLs) so it renders on the NuGet package page; the repo README keeps relative paths so images render on GitHub. -->
+    <None Include="README.pack.md" Pack="true" PackagePath="/README.md" />
     <None Include="..\..\PLAN.md" Pack="true" PackagePath="/" Link="PLAN.md" />
     <None Include="..\..\icon.png" Pack="true" PackagePath="/" Link="icon.png" />
   </ItemGroup>
+
+  <UsingTask TaskName="TransformPackageReadme" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Readme ParameterType="System.String" Required="true" />
+      <Output ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var text = System.IO.File.ReadAllText(Readme);
+        text = System.Text.RegularExpressions.Regex.Replace(
+          text,
+          "!\\[([^\\]]*)\\]\\((?!https?://|#|mailto:)([^)]+)\\)",
+          "![$1](https://raw.githubusercontent.com/aarbla01/SeedCopilot/main/$2)");
+        text = System.Text.RegularExpressions.Regex.Replace(
+          text,
+          "(?<!!)\\[([^\\]]*)\\]\\((?!https?://|#|mailto:)([^)]+)\\)",
+          "[$1](https://github.com/aarbla01/SeedCopilot/blob/main/$2)");
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Output));
+        System.IO.File.WriteAllText(Output, text);
+      ]]></Code>
+    </Task>
+  </UsingTask>
 
   <Target Name="TrimToolPayload" AfterTargets="ComputeFilesToPublish">
     <ItemGroup>
@@ -59,6 +82,10 @@
 
   <Target Name="StampServerJson" BeforeTargets="GenerateNuspec">
     <StampServerJson Template="$(MSBuildProjectDirectory)/.mcp/server.json" OutputPath="$(MSBuildProjectDirectory)/obj/server.json" Version="$(Version)" />
+  </Target>
+
+  <Target Name="PreparePackageReadme" BeforeTargets="GenerateNuspec">
+    <TransformPackageReadme Readme="$(MSBuildProjectDirectory)/../../README.md" Output="$(MSBuildProjectDirectory)/README.pack.md" />
   </Target>
 
 </Project>

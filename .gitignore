@@ -1,4 +1,5 @@
 # Build output
+README.pack.md
 bin/
 obj/
 *.nupkg

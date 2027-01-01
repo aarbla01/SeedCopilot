@@ -64,6 +64,11 @@ jobs:
           grep -q 'icon.png' package-contents.txt
           unzip -p "$package" SeedCopilot.Mcp.nuspec | grep -q '<projectUrl>https://github.com/aarbla01/SeedCopilot</projectUrl>'
           unzip -p "$package" SeedCopilot.Mcp.nuspec | grep -q '<icon>icon.png</icon>'
+          unzip -p "$package" README.md > packaged-readme.md
+          grep -q 'https://raw.githubusercontent.com/aarbla01/SeedCopilot/main/docs/demo-preview.gif' packaged-readme.md
+          if grep -q '](docs/demo-preview.gif)' packaged-readme.md; then
+            echo "::error::packaged README still contains relative demo preview image URL"; exit 1
+          fi
           if grep -Eq 'runtimes/(browser-wasm|maccatalyst|linux-s390x|linux-mips64|linux-ppc64le|riscv64|linux-arm/|linux-armel|linux-x86|linux-musl-arm/|linux-musl-riscv64|linux-musl-s390x)' package-contents.txt; then
             echo "::error::nupkg contains disallowed runtime assets"; cat package-contents.txt; exit 1
           fi

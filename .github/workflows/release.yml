@@ -111,7 +111,7 @@ jobs:
           path: nupkg
 
       - name: Upload nupkg to the GitHub Release
-        run: gh release upload "${{ github.event.release.tag_name }}" "nupkg/SeedCopilot.Mcp.${VERSION}.nupkg" --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" "nupkg/SeedCopilot.Mcp.${VERSION}.nupkg" --clobber --repo "${{ github.repository }}"
 
   smoke-from-nuget:
     needs: verify-and-publish
@@ -128,13 +128,19 @@ jobs:
       - name: Install published package from nuget.org and smoke test
         run: |
           set -euo pipefail
-          for attempt in 1 2 3 4 5 6; do
+          installed=0
+          for attempt in $(seq 1 20); do
             if dotnet tool install --tool-path ./tools SeedCopilot.Mcp --version "$VERSION" --no-http-cache; then
+              installed=1
               break
             fi
-            echo "NuGet feed not ready (attempt $attempt); retrying in 20s..."
-            sleep 20
+            echo "NuGet feed not ready (attempt $attempt/20); retrying in 30s..."
+            sleep 30
           done
+          if [ "$installed" -ne 1 ]; then
+            echo "::error::SeedCopilot.Mcp ${VERSION} was not installable from nuget.org within 10 minutes"
+            exit 1
+          fi
           test -x ./tools/seedcopilot
           {
             printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'

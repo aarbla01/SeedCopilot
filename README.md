@@ -65,6 +65,24 @@ No `environment` block is needed for the demo: the server defaults to `SEEDCOPIL
 
 To allow writes, add `"environment": { "SEEDCOPILOT_WRITE_MODE": "apply" }` to the server entry (or set that env var in the shell OpenCode starts from) only for the deploy session. Other optional env vars: `SEEDCOPILOT_WRITE_FREEZE`, `SEEDCOPILOT_ALLOWED_TYPES`, `SEEDCOPILOT_REQUIRED_TYPES`, `SEEDCOPILOT_ADAPTER`. If you launch OpenCode from another directory or use your own store, set `SEEDCOPILOT_DB` / `SEEDCOPILOT_SEEDS_DIR` in `environment` as absolute paths; other MCP servers in your global OpenCode config still load alongside `seedcopilot` (the eval harness isolates config with `OPENCODE_CONFIG_DIR`).
 
+### Other MCP clients (dnx)
+
+NuGet.org automatically shows a `dnx`-based snippet on the package page (derived from the package's MCP server metadata). That format is for clients using the `"servers"` config shape (e.g. VS Code `.vscode/mcp.json`); `.NET 10 SDK` ships `dnx` (`dotnet dnx`), which runs the tool straight from NuGet without a global install:
+
+```json
+{
+  "servers": {
+    "SeedCopilot.Mcp": {
+      "type": "stdio",
+      "command": "dnx",
+      "args": ["SeedCopilot.Mcp@0.1.0-beta.2", "--yes"]
+    }
+  }
+}
+```
+
+Verified against nuget.org: `dnx SeedCopilot.Mcp@0.1.0-beta.2 --yes` → `initialize` + `tools/list` = 6/6 tools. It carries no environment or working-directory settings, so the server defaults (`./demo/site.db`, `./content-seeds`, readonly) resolve against the client's working directory — launch from the repo root after `init demo/site.db`, or add an `"env": { "SEEDCOPILOT_DB": "...", "SEEDCOPILOT_SEEDS_DIR": "...", "SEEDCOPILOT_WRITE_MODE": "readonly" }` block. Do not paste this `servers` block into OpenCode's `opencode.json` (OpenCode uses the `mcp.servers` shape above; a zero-install OpenCode alternative is `"command": ["dnx", "SeedCopilot.Mcp@0.1.0-beta.2", "--yes"]`). Use the version that matches the NuGet page you are on (`@0.1.0-beta.2`, not the older `@0.1.0-beta`).
+
 ## MCP surface
 
 - **Tools (6):** `plan_seeds`, `apply_seeds`, `seed_status`, `scaffold_seed`, `get_content`, `verify_release`. Only `apply_seeds` writes to the content store.

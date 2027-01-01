@@ -44,7 +44,7 @@ dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --v
 
 ## OpenCode configuration
 
-Verified against OpenCode v2.7.0 (schema `https://opencode.ai/config.json`). Add to `opencode.json` in this repository (global install shown; for macOS/Linux drop `.exe`, for a `--tool-path ./tools` install use `./tools/seedcopilot.exe`):
+A ready-to-use [opencode.json](https://github.com/aarbla01/SeedCopilot/blob/main/opencode.json) is committed at the repo root (verified against OpenCode v2.7.0 / schema `https://opencode.ai/config.json`) — after `dotnet tool install -g SeedCopilot.Mcp --version 0.1.0-beta.2` and `init demo/site.db`, just run OpenCode from the repo root:
 
 ```json
 {
@@ -53,21 +53,17 @@ Verified against OpenCode v2.7.0 (schema `https://opencode.ai/config.json`). Add
     "servers": {
       "seedcopilot": {
         "type": "local",
-        "command": ["seedcopilot.exe"],
-        "cwd": ".",
-        "codemode": false,
-        "environment": {
-          "SEEDCOPILOT_DB": "./demo/site.db",
-          "SEEDCOPILOT_SEEDS_DIR": "./content-seeds",
-          "SEEDCOPILOT_WRITE_MODE": "readonly"
-        }
+        "command": ["seedcopilot"],
+        "codemode": false
       }
     }
   }
 }
 ```
 
-Set `SEEDCOPILOT_WRITE_MODE` to `apply` only when you want `apply_seeds` to be allowed. Other env vars: `SEEDCOPILOT_WRITE_FREEZE`, `SEEDCOPILOT_ALLOWED_TYPES`, `SEEDCOPILOT_REQUIRED_TYPES`, `SEEDCOPILOT_ADAPTER` (v1: `sqlite-demo`).
+No `environment` block is needed for the demo: the server defaults to `SEEDCOPILOT_DB=./demo/site.db`, `SEEDCOPILOT_SEEDS_DIR=./content-seeds`, `SEEDCOPILOT_WRITE_MODE=readonly`, adapter `sqlite-demo`, resolved from OpenCode's working directory (the repo root). `"codemode": false` keeps the 6 MCP tools as direct tools instead of OpenCode's code-mode wrapper. `seedcopilot` resolves the global dotnet tool from `PATH` (`%USERPROFILE%\.dotnet\tools`); if you used `--tool-path ./tools`, change `command` to `["./tools/seedcopilot.exe"]` (macOS/Linux: `["./tools/seedcopilot"]`).
+
+To allow writes, add `"environment": { "SEEDCOPILOT_WRITE_MODE": "apply" }` to the server entry (or set that env var in the shell OpenCode starts from) only for the deploy session. Other optional env vars: `SEEDCOPILOT_WRITE_FREEZE`, `SEEDCOPILOT_ALLOWED_TYPES`, `SEEDCOPILOT_REQUIRED_TYPES`, `SEEDCOPILOT_ADAPTER`. If you launch OpenCode from another directory or use your own store, set `SEEDCOPILOT_DB` / `SEEDCOPILOT_SEEDS_DIR` in `environment` as absolute paths; other MCP servers in your global OpenCode config still load alongside `seedcopilot` (the eval harness isolates config with `OPENCODE_CONFIG_DIR`).
 
 ## MCP surface
 
@@ -114,6 +110,7 @@ See [PLAN.md](https://github.com/aarbla01/SeedCopilot/blob/main/PLAN.md) for the
 - `tests/Shared` — source-linked test data, engine harness and the shared conformance suite.
 - `evals/harness` — Node 24 eval harness (`run.mjs`, `lib.mjs`, `scenarios.mjs`); `evals/results/2027-01-01` — raw artifacts + summaries; [evals/RESULTS.md](https://github.com/aarbla01/SeedCopilot/blob/main/evals/RESULTS.md) — report.
 - `scripts/record_demo.py` + `scripts/demo-state.mjs` — demo capture/recording pipeline (renders `demo/seedcopilot-demo.mp4` from real command output and OpenCode JSON tool events; writes [docs/demo-transcript.md](https://github.com/aarbla01/SeedCopilot/blob/main/docs/demo-transcript.md)). `demo-state.mjs` also drives the installed server directly for `surface`, `history` (`seed://history`), and `content` (`get_content`) proofs.
+- `opencode.json` — ready-to-use OpenCode MCP config for the demo (global `seedcopilot` command + repo-relative defaults).
 
 Testing scope note: the MCP contract tests in `SeedCopilot.Mcp.Tests` locate the in-repo built server DLL by walking up to `SeedCopilot.sln`, so they validate the freshly built server, not an installed package. The installed-package path is covered by the CI packaging smoke test: it installs `SeedCopilot.Mcp` from the packed `.nupkg` into a local tool path, performs the stdio handshake, and asserts all 6 tools via `tools/list`.
 

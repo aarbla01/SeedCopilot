@@ -15,9 +15,15 @@ demo/site.db-*
 *.user
 .vs/
 
-# Eval artifacts and dependencies
+# Test and tool output
+TestResults/
+*.trx
+tools/
+init.out
+init.err
+
+# Eval work directories and dependencies
 node_modules/
-evals/**/raw/
 evals/**/tmp/
 
 # OS

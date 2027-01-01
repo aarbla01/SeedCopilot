@@ -1,0 +1,90 @@
+using System.Text.Json;
+using System.Xml.Linq;
+using Xunit;
+
+namespace SeedCopilot.Tests;
+
+public class PackagingMetadataTests
+{
+    private static readonly string RepoRoot = FindRepoRoot();
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "SeedCopilot.sln")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName ?? throw new InvalidOperationException("Repo root (SeedCopilot.sln) not found.");
+    }
+
+    private static XDocument LoadXml(string relativePath) =>
+        XDocument.Load(Path.Combine(RepoRoot, relativePath));
+
+    private static string? Property(XDocument document, string name) =>
+        document.Descendants(name).FirstOrDefault()?.Value;
+
+    private static JsonElement ServerJsonPackage()
+    {
+        using var document = JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(RepoRoot, "src", "SeedCopilot.Mcp", ".mcp", "server.json")));
+        return document.RootElement.GetProperty("packages").EnumerateArray().Single().Clone();
+    }
+
+    [Fact]
+    public void ServerJson_Version_MatchesBuildVersion()
+    {
+        var expected = Property(LoadXml("Directory.Build.props"), "Version");
+        using var document = JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(RepoRoot, "src", "SeedCopilot.Mcp", ".mcp", "server.json")));
+
+        Assert.Equal(expected, document.RootElement.GetProperty("version").GetString());
+        Assert.Equal(expected, ServerJsonPackage().GetProperty("version").GetString());
+    }
+
+    [Fact]
+    public void ServerJson_Identifier_IsMcpPackage()
+    {
+        Assert.Equal("SeedCopilot.Mcp", ServerJsonPackage().GetProperty("identifier").GetString());
+    }
+
+    [Theory]
+    [InlineData("src/SeedCopilot.Core/SeedCopilot.Core.csproj")]
+    [InlineData("src/SeedCopilot.Demo/SeedCopilot.Demo.csproj")]
+    public void LibraryProjects_AreNotPackable(string relativePath)
+    {
+        Assert.Equal("false", Property(LoadXml(relativePath), "IsPackable"));
+    }
+
+    [Fact]
+    public void Mcp_IsPackAsTool_WithCommandName()
+    {
+        var document = LoadXml("src/SeedCopilot.Mcp/SeedCopilot.Mcp.csproj");
+
+        Assert.Equal("true", Property(document, "PackAsTool"));
+        Assert.Equal("McpServer", Property(document, "PackageType"));
+        Assert.Equal("seedcopilot", Property(document, "ToolCommandName"));
+    }
+
+    [Fact]
+    public void Core_HasNoPackageReferences()
+    {
+        var document = LoadXml("src/SeedCopilot.Core/SeedCopilot.Core.csproj");
+
+        Assert.Empty(document.Descendants("PackageReference"));
+    }
+
+    [Fact]
+    public void Mcp_HasNoDirectSqliteOrUmbracoPackageReferences()
+    {
+        var document = LoadXml("src/SeedCopilot.Mcp/SeedCopilot.Mcp.csproj");
+        var packageReferences = document.Descendants("PackageReference")
+            .Select(element => (string?)element.Attribute("Include") ?? string.Empty)
+            .ToList();
+
+        Assert.DoesNotContain(packageReferences,
+            name => name.Contains("Sqlite", StringComparison.OrdinalIgnoreCase)
+                 || name.Contains("Umbraco", StringComparison.OrdinalIgnoreCase));
+    }
+}

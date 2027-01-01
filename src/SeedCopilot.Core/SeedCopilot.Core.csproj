@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <IsPackable>false</IsPackable>
     <Description>Deterministic seed engine, ledger rules, policies and adapter contracts for SeedCopilot.</Description>
   </PropertyGroup>
 

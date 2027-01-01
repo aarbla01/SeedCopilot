@@ -27,21 +27,23 @@ The demo database (`demo/site.db`) and sample seeds (`content-seeds/`) are deter
 
 ## OpenCode configuration
 
-Add to `opencode.json` in this repository (use `./tools/seedcopilot.exe` on Windows):
+Verified against OpenCode v2.7.0 (schema `https://opencode.ai/config.json`). Add to `opencode.json` in this repository (use `./tools/seedcopilot.exe` on Windows):
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "seedcopilot": {
-      "type": "local",
-      "command": ["./tools/seedcopilot"],
-      "environment": {
-        "SEEDCOPILOT_DB": "./demo/site.db",
-        "SEEDCOPILOT_SEEDS_DIR": "./content-seeds",
-        "SEEDCOPILOT_WRITE_MODE": "readonly"
-      },
-      "enabled": true
+    "servers": {
+      "seedcopilot": {
+        "type": "local",
+        "command": ["./tools/seedcopilot"],
+        "cwd": ".",
+        "environment": {
+          "SEEDCOPILOT_DB": "./demo/site.db",
+          "SEEDCOPILOT_SEEDS_DIR": "./content-seeds",
+          "SEEDCOPILOT_WRITE_MODE": "readonly"
+        }
+      }
     }
   }
 }

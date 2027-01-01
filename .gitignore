@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+*.nupkg
+nupkg/
+artifacts/
+
+# Demo state
+demo/site.db
+demo/site.db-*
+
+# Local config and secrets
+.env
+.env.*
+*.user
+.vs/
+
+# Eval artifacts and dependencies
+node_modules/
+evals/**/raw/
+evals/**/tmp/
+
+# OS
+.DS_Store
+Thumbs.db

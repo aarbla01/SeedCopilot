@@ -19,7 +19,9 @@ public static class ErrorCodes
     public const string InvalidCulture = "INVALID_CULTURE";
     public const string KeyConflict = "KEY_CONFLICT";
     public const string StoreUnavailable = "STORE_UNAVAILABLE";
+    public const string StoreBusy = "STORE_BUSY";
     public const string ConfigInvalid = "CONFIG_INVALID";
+    public const string InternalError = "INTERNAL_ERROR";
 }
 
 public sealed class SeedCopilotException : Exception

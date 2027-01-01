@@ -145,6 +145,22 @@ public static class SeedRenderer
             builder.AppendLine($"- {mismatch.Id}: ledger {mismatch.LedgerChecksum[..12]} file {mismatch.FileChecksum[..12]}");
         }
 
+        builder.AppendLine(result.MissingSeedFiles.Count == 0
+            ? "Missing seed files: none"
+            : $"Missing seed files: {result.MissingSeedFiles.Count}");
+        foreach (var id in result.MissingSeedFiles)
+        {
+            builder.AppendLine($"- {id}: applied ledger row has no seed file on disk (restore the file or add a new seed)");
+        }
+
+        builder.AppendLine(result.SeedErrors.Count == 0
+            ? "Seed file errors: none"
+            : $"Seed file errors: {result.SeedErrors.Count}");
+        foreach (var error in result.SeedErrors)
+        {
+            builder.AppendLine($"- {error}");
+        }
+
         if (!includeDrift)
         {
             builder.AppendLine("Drift: not requested");

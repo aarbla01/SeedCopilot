@@ -43,6 +43,11 @@ public static partial class SeedLoader
             {
                 errors.Add(new SeedLoadError(file, Path.GetFileNameWithoutExtension(file), exception.Code, exception.Message));
             }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                errors.Add(new SeedLoadError(
+                    file, Path.GetFileNameWithoutExtension(file), ErrorCodes.InvalidSeed, $"Could not read seed file: {exception.Message}"));
+            }
         }
 
         return new SeedLoadResult(seeds, errors);
@@ -55,7 +60,7 @@ public static partial class SeedLoader
         {
             text = File.ReadAllText(filePath);
         }
-        catch (IOException exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             throw InvalidSeed($"Could not read seed file: {exception.Message}");
         }

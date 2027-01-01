@@ -49,8 +49,9 @@ function loadRecords({ outDir, models, scenariosRun, trials }) {
 function sanitizeText(value) {
   if (typeof value !== 'string') return value;
   return value
-    .replace(/[A-Za-z]:\\[^\s"'`<>|]+/g, '<local-path>')
-    .replace(/[A-Za-z]:\/[^\s"'`|]+/g, '<local-path>')
+    // Require a token boundary before the drive letter so URL schemes like https:// or file URLs are not mistaken for drive paths.
+    .replace(/(?<![A-Za-z0-9+.-])[A-Za-z]:\\[^\s"'`<>|]+/g, '<local-path>')
+    .replace(/(?<![A-Za-z0-9+.-])[A-Za-z]:\/[^\s"'`|]+/g, '<local-path>')
     .replace(/\/(?:home|Users|tmp)\/[^\s"'`<>]+/g, '<local-path>');
 }
 

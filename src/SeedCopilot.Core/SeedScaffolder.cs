@@ -17,6 +17,10 @@ public sealed class SeedScaffolder
 
     public async Task<ScaffoldResult> ScaffoldAsync(ScaffoldRequest request, CancellationToken ct)
     {
+        // scaffold_seed writes a new seed file under the seeds directory, so it honors the same
+        // readonly/freeze guard as content writes: nothing is created unless writes are enabled.
+        await Validation.EnsureWritableAsync(_store, _options, ct);
+
         if (!SeedLoader.IsValidId(request.Id))
         {
             throw new SeedCopilotException(
@@ -131,7 +135,21 @@ public sealed class SeedScaffolder
 
         var canonicalJson = CanonicalJson.Canonicalize(JsonSerializer.SerializeToElement(document));
         Directory.CreateDirectory(seedsDirectory);
-        await File.WriteAllTextAsync(targetPath, canonicalJson + "\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), ct);
+        var bytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(canonicalJson + "\n");
+        try
+        {
+            // CreateNew is atomic: concurrent scaffold calls for the same id cannot overwrite each other.
+            await using var stream = new FileStream(targetPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, useAsync: true);
+            await stream.WriteAsync(bytes, ct);
+        }
+        catch (IOException) when (File.Exists(targetPath))
+        {
+            throw new SeedCopilotException(
+                ErrorCodes.SeedExists,
+                $"Seed '{request.Id}' already exists.",
+                "Choose a new seed id; applied seeds are immutable.");
+        }
+
         return new ScaffoldResult(targetPath, request.Id, canonicalJson);
     }
 

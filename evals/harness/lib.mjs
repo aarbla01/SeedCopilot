@@ -104,7 +104,7 @@ export function resolveToolPath(repoRoot) {
   for (const candidate of [path.join(repoRoot, 'tools', 'seedcopilot.exe'), path.join(repoRoot, 'tools', 'seedcopilot')]) {
     if (fs.existsSync(candidate)) return candidate;
   }
-  throw new Error('Packed tool not found at ./tools/seedcopilot(.exe). Run: dotnet pack -c Release -o nupkg && dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta');
+  throw new Error('Packed tool not found at ./tools/seedcopilot(.exe). Run: dotnet pack -c Release -o nupkg && dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta.2');
 }
 
 export function buildOpencodeConfig(ctx) {

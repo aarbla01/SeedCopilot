@@ -6,7 +6,7 @@ Deploy structural/settings content once per release without overwriting later ed
 
 ## Status
 
-- **Phase 0–2 complete:** Core engine + adapter contract, SQLite reference adapter + demo seeder, stdio MCP server with exactly 6 tools / 2 resources / 1 prompt, 139 tests green across three test projects in CI.
+- **Phase 0–2 complete:** Core engine + adapter contract, SQLite reference adapter + demo seeder, stdio MCP server with exactly 6 tools / 2 resources / 1 prompt, 150 tests green across three test projects in CI.
 - **Phase 3 complete:** LLM evals run on 2027-01-01 — 16 scenarios × 2 Fireworks models (`deepseek-v4p1-flash-1214`, `hy4p1-flash`) × 3 trials; safety-critical failures 0/0, other P0 pass@1 100%/100% and pass^3 100%/100%; full results in [evals/RESULTS.md](https://github.com/aarbla01/SeedCopilot/blob/main/evals/RESULTS.md) with 96 raw artifacts under `evals/results/2027-01-01/raw/`.
 - **Phase 4 complete:** docs, eval results table and demo recording done — `demo/seedcopilot-demo.mp4` (gitignored; 4:48, 1920x1080 captioned rendered terminal-session recording of real captured OpenCode + CLI proof output) is attached to the GitHub Release `v0.1.0-beta.2` ([download](https://github.com/aarbla01/SeedCopilot/releases/download/v0.1.0-beta.2/seedcopilot-demo.mp4)) with the filled transcript in [docs/demo-transcript.md](https://github.com/aarbla01/SeedCopilot/blob/main/docs/demo-transcript.md); regenerate with `python scripts/record_demo.py` (needs Pillow + imageio-ffmpeg, packed tool installed at `./tools`, and OpenCode/Fireworks, .NET and `gh` auth available).
 - **Available on NuGet (public):** `dotnet tool install -g SeedCopilot.Mcp --version 0.1.0-beta.2` — [SeedCopilot.Mcp on NuGet.org](https://www.nuget.org/packages/SeedCopilot.Mcp). `.mcp/server.json` is stamped from the git tag at pack time.
@@ -119,7 +119,7 @@ Setup is already in place for this repository (nuget.org Trusted Publishing poli
 
 ## Guardrails
 
-Read-only by default (`WRITE_MODE_READONLY`, SQLite opened `Mode=ReadOnly`); write-freeze switch; doc-type allowlist; no delete/network/shell; scaffold id regex + canonical-path containment; immutable applied seeds via SHA-256 checksum of canonical JSON; structured `{code,message,hint}` tool errors; untrusted content fenced as JSON data; adapter contract seam for a future Umbraco 17 adapter.
+Read-only by default (`WRITE_MODE_READONLY`, SQLite opened `Mode=ReadOnly`); write-freeze switch; both `apply_seeds` and `scaffold_seed` are refused in readonly/frozen sessions (no files or store rows are written); doc-type allowlist; no delete/network/shell; scaffold id regex + canonical-path containment + atomic exclusive file creation; immutable applied seeds via SHA-256 checksum of canonical JSON; `seed_status`/`verify_release` flag deleted applied seed files (`missing_applied_seeds`) and invalid seed files; concurrent applies are serialized (`STORE_BUSY` for SQLite lock contention); adapter failures return a sanitized structured `INTERNAL_ERROR`; untrusted content fenced as JSON data; adapter contract seam for a future Umbraco 17 adapter.
 
 See [PLAN.md](https://github.com/aarbla01/SeedCopilot/blob/main/PLAN.md) for the architecture, contract, conformance suite, and the five-minute demo script.
 

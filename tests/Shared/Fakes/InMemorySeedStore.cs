@@ -27,6 +27,8 @@ public sealed class InMemorySeedStore : ISeedDataStore
 
     public Guid? FailSetValuesKey { get; set; }
 
+    public int ReadDelayMs { get; set; }
+
     public void SeedNode(ContentNode node)
     {
         lock (_nodes)
@@ -88,12 +90,16 @@ public sealed class InMemorySeedStore : ISeedDataStore
         }
     }
 
-    public Task<IReadOnlyList<SeedHistoryRecord>> ListHistoryAsync(CancellationToken ct)
+    public async Task<IReadOnlyList<SeedHistoryRecord>> ListHistoryAsync(CancellationToken ct)
     {
+        if (ReadDelayMs > 0)
+        {
+            await Task.Delay(ReadDelayMs, ct);
+        }
+
         lock (_history)
         {
-            return Task.FromResult<IReadOnlyList<SeedHistoryRecord>>(
-                _history.Values.OrderBy(r => r.SeedId, StringComparer.Ordinal).ToList());
+            return _history.Values.OrderBy(r => r.SeedId, StringComparer.Ordinal).ToList();
         }
     }
 

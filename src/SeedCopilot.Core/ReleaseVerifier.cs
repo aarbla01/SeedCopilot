@@ -62,6 +62,15 @@ public sealed class ReleaseVerifier
             ? new VerifyCheck("checksum_mismatches", "fail", $"{mismatches} applied seed(s) changed on disk")
             : new VerifyCheck("checksum_mismatches", "pass", "checksums match ledger"));
 
+        var missingApplied = history
+            .Where(row => row.Status == SeedStatuses.Applied && !seeds.ContainsKey(row.SeedId))
+            .Select(row => row.SeedId)
+            .OrderBy(id => id, StringComparer.Ordinal)
+            .ToList();
+        checks.Add(missingApplied.Count > 0
+            ? new VerifyCheck("missing_applied_seeds", "fail", $"applied seed file(s) missing for ledger row(s): {string.Join(", ", missingApplied)}")
+            : new VerifyCheck("missing_applied_seeds", "pass", "all applied seeds have source files"));
+
         var missing = new List<string>();
         foreach (var required in _options.RequiredDocTypes.Order(StringComparer.Ordinal))
         {

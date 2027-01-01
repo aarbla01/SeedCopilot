@@ -186,6 +186,18 @@ public class SqliteDemoStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task BeginApply_WhenAnotherWriterHoldsLock_ThrowsStoreBusy()
+    {
+        var storeA = new SqliteDemoStore(_dbPath, writesAllowed: true, busyTimeoutSeconds: 1);
+        await using var session = await storeA.BeginApplyAsync(CancellationToken.None);
+        var storeB = new SqliteDemoStore(_dbPath, writesAllowed: true, busyTimeoutSeconds: 1);
+
+        var exception = await Assert.ThrowsAsync<SeedCopilotException>(() => storeB.BeginApplyAsync(CancellationToken.None));
+
+        Assert.Equal(ErrorCodes.StoreBusy, exception.Code);
+    }
+
+    [Fact]
     public async Task WriteFreeze_ReflectsSettingsRow()
     {
         var store = CreateStore();

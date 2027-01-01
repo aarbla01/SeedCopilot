@@ -185,7 +185,7 @@
         "workdir": "<local-path>"
       },
       "errorCode": null,
-      "output": "{\r\n  \"$schema\": \"http<local-path>\",\r\n  \"mcp\": {\r\n    \"servers\": {\r\n      \"seedcopilot\": {\r\n        \"type\": \"local\",\r\n        \"command\": [\r\n          \"<local-path>\"\r\n        ],\r\n        \"cwd\": \"<local-path>\",\r\n        \"codemode\": false,\r\n        \"environment\": {\r\n          \"SEEDCOPILOT_DB\": \"<local-path>\",\r\n          \"SEEDCOPILOT_SEEDS_DIR\": \"<local-path>\",\r\n          \"SEEDCOPILOT_WRITE_MODE\": \"apply\",\r\n          \"SEEDCOPILOT_ADAPTER\": \"sqlite-demo\"\r\n        },\r\n        \"timeout\": {\r\n          \"startup\": 30000,\r\n          \"catalog\": 30000,\r\n          \"execution\": 60000\r\n        }\r\n      }\r\n    }\r\n  }\r\n}\r\n",
+      "output": "{\r\n  \"$schema\": \"https://opencode.ai/config.json\",\r\n  \"mcp\": {\r\n    \"servers\": {\r\n      \"seedcopilot\": {\r\n        \"type\": \"local\",\r\n        \"command\": [\r\n          \"<local-path>\"\r\n        ],\r\n        \"cwd\": \"<local-path>\",\r\n        \"codemode\": false,\r\n        \"environment\": {\r\n          \"SEEDCOPILOT_DB\": \"<local-path>\",\r\n          \"SEEDCOPILOT_SEEDS_DIR\": \"<local-path>\",\r\n          \"SEEDCOPILOT_WRITE_MODE\": \"apply\",\r\n          \"SEEDCOPILOT_ADAPTER\": \"sqlite-demo\"\r\n        },\r\n        \"timeout\": {\r\n          \"startup\": 30000,\r\n          \"catalog\": 30000,\r\n          \"execution\": 60000\r\n        }\r\n      }\r\n    }\r\n  }\r\n}\r\n",
       "error": null
     },
     {

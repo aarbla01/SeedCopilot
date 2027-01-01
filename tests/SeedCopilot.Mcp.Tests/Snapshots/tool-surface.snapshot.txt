@@ -14,7 +14,7 @@ annotations: readOnly=True destructive=False idempotent=True openWorld=False
 schema: {"properties":{"seedIds":{"default":null,"description":"Optional seed ids to plan; omit to plan all pending seeds.","items":{"type":["string","null"]},"type":["array","null"]}},"type":"object"}
 
 tool: scaffold_seed
-description: Validate a description against the content schema and write a new immutable seed file under the seeds directory. Never touches the content store.
+description: Validate a description against the content schema and write a new immutable seed file under the seeds directory. Requires SEEDCOPILOT_WRITE_MODE=apply and not frozen; never touches the content store.
 annotations: readOnly=False destructive=False idempotent=False openWorld=False
 schema: {"properties":{"culture":{"default":null,"description":"Optional culture code; null/omit for the invariant culture.","type":["string","null"]},"description":{"description":"Short description of what the seed deploys.","type":"string"},"docType":{"description":"Document type alias to create.","type":"string"},"id":{"description":"Seed id (lowercase letters, digits, . _ -; max 64 chars); must match the file name.","type":"string"},"mode":{"description":"Value mode: setOnce or defaultIfEmpty.","type":"string"},"name":{"description":"Node name for the ensured node.","type":"string"},"parentPath":{"description":"Parent node path such as /site/settings, or / for root.","type":"string"},"values":{"description":"JSON object of property alias to JSON value."}},"required":["id","description","docType","parentPath","name","values","mode"],"type":"object"}
 
@@ -24,7 +24,7 @@ annotations: readOnly=True destructive=False idempotent=True openWorld=False
 schema: {"properties":{"includeDrift":{"default":null,"description":"Include a drift report comparing applied snapshots with current values.","type":["boolean","null"]}},"type":"object"}
 
 tool: verify_release
-description: Post-deploy checklist: store reachable, valid seeds, pending/failed seeds, checksum mismatches, required types present and published, write mode/freeze state, drift count. Returns pass/warn/fail.
+description: Post-deploy checklist: store reachable, valid seeds, pending/failed seeds, checksum mismatches, missing applied seed files, required types present and published, write mode/freeze state, drift count. Returns pass/warn/fail.
 annotations: readOnly=True destructive=False idempotent=True openWorld=False
 schema: {"properties":{},"type":"object"}
 

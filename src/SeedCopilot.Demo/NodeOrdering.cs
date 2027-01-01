@@ -23,9 +23,16 @@ internal static class NodeOrdering
     {
         var segments = new List<string>();
         var current = node;
-        var guard = 0;
-        while (current is not null && guard++ < 100)
+        while (current is not null)
         {
+            if (segments.Count >= 100)
+            {
+                throw new SeedCopilotException(
+                    ErrorCodes.StoreUnavailable,
+                    "Content hierarchy is invalid: parent chain is cyclic or deeper than 100 levels.",
+                    "Check the content store for a parent cycle or corrupt node links.");
+            }
+
             segments.Add(PathTools.Slugify(current.Name));
             current = current.ParentKey is { } parentKey && byKey.TryGetValue(parentKey, out var parent) ? parent : null;
         }

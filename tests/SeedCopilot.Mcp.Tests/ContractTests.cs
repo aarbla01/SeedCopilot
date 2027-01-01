@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using SeedCopilot.Core;
@@ -202,6 +203,7 @@ public class ContractTests
         try
         {
             var services = new ServiceCollection();
+            services.AddLogging();
             services.AddSeedCopilot(options, fake);
             await using var provider = services.BuildServiceProvider();
             var tools = provider.GetRequiredService<SeedCopilotTools>();

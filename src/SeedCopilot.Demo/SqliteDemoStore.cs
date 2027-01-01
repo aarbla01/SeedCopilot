@@ -9,11 +9,13 @@ public sealed class SqliteDemoStore : ISeedDataStore
 {
     private readonly string _dbPath;
     private readonly bool _writesAllowed;
+    private readonly int _busyTimeoutSeconds;
 
-    public SqliteDemoStore(string dbPath, bool writesAllowed)
+    public SqliteDemoStore(string dbPath, bool writesAllowed, int busyTimeoutSeconds = 30)
     {
         _dbPath = Path.GetFullPath(dbPath);
         _writesAllowed = writesAllowed;
+        _busyTimeoutSeconds = busyTimeoutSeconds;
     }
 
     public string DatabasePath => _dbPath;
@@ -189,8 +191,18 @@ public sealed class SqliteDemoStore : ISeedDataStore
         var connection = OpenConnection(SqliteOpenMode.ReadWrite);
         try
         {
-            var transaction = connection.BeginTransaction();
+            // BEGIN IMMEDIATE acquires the SQLite write lock up front so concurrent writers contend at
+            // session start (translated to STORE_BUSY) instead of reading a stale ledger and failing mid-apply.
+            var transaction = connection.BeginTransaction(deferred: false);
             return Task.FromResult<IApplySession>(new SqliteApplySession(connection, transaction));
+        }
+        catch (SqliteException exception) when (exception.SqliteErrorCode is 5 or 6)
+        {
+            connection.Dispose();
+            throw new SeedCopilotException(
+                ErrorCodes.StoreBusy,
+                "The content store is locked by another writer.",
+                "Wait for the apply in progress to finish, then retry.");
         }
         catch
         {
@@ -216,6 +228,7 @@ public sealed class SqliteDemoStore : ISeedDataStore
             DataSource = _dbPath,
             Mode = mode,
             Pooling = false,
+            DefaultTimeout = _busyTimeoutSeconds,
         };
         var connection = new SqliteConnection(builder.ToString());
         connection.Open();

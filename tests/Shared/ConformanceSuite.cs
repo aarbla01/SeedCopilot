@@ -416,4 +416,28 @@ public class ConformanceTests
         var status = await harness.Engine.StatusAsync(new StatusRequest(false), CancellationToken.None);
         Assert.Equal("2027-01-01-banner-settings", Assert.Single(status.ChecksumMismatches).Id);
     }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public async Task C13_MissingAppliedSeedFile_IsFlaggedByStatusAndVerify(string kind)
+    {
+        using var harness = EngineHarness.Create(kind);
+        harness.WriteSeed("2027-01-01-banner-settings", TestSeeds.BannerSeedJson());
+        var applied = await harness.Engine.ApplyAsync(new ApplyRequest(null, null), CancellationToken.None);
+        Assert.Null(applied.Failed);
+        File.Delete(Path.Combine(harness.SeedsDir, "2027-01-01-banner-settings.json"));
+
+        var status = await harness.Engine.StatusAsync(new StatusRequest(false), CancellationToken.None);
+        Assert.Equal(new[] { "2027-01-01-banner-settings" }, status.MissingSeedFiles.ToArray());
+        Assert.Empty(status.ChecksumMismatches);
+        Assert.Equal(1, status.Totals.Applied);
+        Assert.NotNull(await harness.FindNodeAsync(BannerKey));
+        var rendered = SeedRenderer.RenderStatus(status, includeDrift: false);
+        Assert.Contains("Missing seed files: 1", rendered);
+        Assert.Contains("2027-01-01-banner-settings", rendered);
+
+        var verify = await harness.Verifier.VerifyAsync(CancellationToken.None);
+        Assert.Equal("fail", verify.Overall);
+        Assert.Equal("fail", verify.Checks.Single(check => check.Name == "missing_applied_seeds").Status);
+    }
 }

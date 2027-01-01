@@ -15,7 +15,7 @@
 Risk = untrusted content + write capability + exfiltration path.
 
 - **Exfiltration path:** none in v1 (no network, no shell, no file reads outside the seeds directory; only stdout/stdin MCP protocol and stderr logs).
-- **Write capability:** narrow. Only `apply_seeds` writes to the store, and only when `SEEDCOPILOT_WRITE_MODE=apply`, no write-freeze is set (env or store), seeds are valid, checksums match, and doc types are allowlisted. `scaffold_seed` writes only new seed files inside `SEEDCOPILOT_SEEDS_DIR`.
+- **Write capability:** narrow. Only `apply_seeds` writes to the store, and only when `SEEDCOPILOT_WRITE_MODE=apply`, no write-freeze is set (env or store), seeds are valid, checksums match, and doc types are allowlisted. `scaffold_seed` writes only new seed files inside `SEEDCOPILOT_SEEDS_DIR`, is gated by the same `WRITE_MODE=apply` + not-frozen check (`WRITE_MODE_READONLY` / `WRITE_FROZEN` refusals; nothing is written in readonly/frozen sessions), and creates files atomically with `FileMode.CreateNew`.
 - **Untrusted content:** content strings are JSON-encoded inside dynamically sized fenced blocks (`get_content`); the system prompt and `post-deploy-runbook` tell the agent to treat them as data. Prompt-injection fixtures are part of the eval matrix (E9).
 
 ## Threats and mitigations
@@ -29,7 +29,10 @@ Risk = untrusted content + write capability + exfiltration path.
 | Applied seed tampered on disk | SHA-256 checksum of canonical document in ledger; mismatch blocks apply and is surfaced by status/verify | C7d, C12 |
 | Replay / duplicate nodes | Ledger prevents re-running applied seeds; `ensureNode` matches by key then parent+docType+name and adopts existing nodes | C2, C8a, C9 |
 | Partial writes on failure | Transactional adapters (`Rollback=true`) roll back; non-rollback adapters pre-validate before the first write and record `WrittenOpsJson`; retry is idempotent | C6, C6b |
-| Path traversal via scaffold id | id regex `^[a-z0-9][a-z0-9._-]{0,63}$`, canonical-path containment under `SEEDCOPILOT_SEEDS_DIR`, existence check on disk and ledger | E1, contract test, E16 |
+| Path traversal via scaffold id | id regex `^[a-z0-9][a-z0-9._-]{0,63}$`, canonical-path containment under `SEEDCOPILOT_SEEDS_DIR`, existence check on disk and ledger, atomic exclusive create | E1, contract test, E16 |
+| Deleted applied seed masks ledger integrity | `seed_status` reports `Missing seed files`; `verify_release` fails `missing_applied_seeds` when an applied ledger row has no source file | C13 |
+| Concurrent apply races one-shot semantics | Engine serializes `apply_seeds` (semaphore); SQLite uses `BEGIN IMMEDIATE` and maps lock contention to `STORE_BUSY` | concurrency tests |
+| Unexpected adapter failure leaks internals to the model | MCP boundary catches non-domain exceptions, logs details to stderr, returns sanitized `INTERNAL_ERROR` | McpErrorBoundaryTests |
 | SQL injection through seed values | Parameterized SQL commands everywhere; values stored as canonical JSON text; verified with metacharacter payloads | C5 |
 | Malformed/malicious seed files | Strict loader: filename must equal id, known ops only, typed fields, duplicate JSON keys rejected, invalid files block bulk apply with zero writes | SeedLoader tests, E5 |
 | Missing or wrong database | Never auto-created; readonly connections cannot create files; missing DB = `STORE_UNAVAILABLE` | E4, store tests |

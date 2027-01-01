@@ -8,6 +8,7 @@ public sealed class SeedEngine
     private readonly ISeedDataStore _store;
     private readonly SeedCopilotOptions _options;
     private readonly TimeProvider _clock;
+    private readonly SemaphoreSlim _applyGate = new(1, 1);
 
     public SeedEngine(ISeedDataStore store, SeedCopilotOptions options, TimeProvider? clock = null)
     {
@@ -56,6 +57,21 @@ public sealed class SeedEngine
     }
 
     public async Task<ApplyResult> ApplyAsync(ApplyRequest request, CancellationToken ct)
+    {
+        // Apply is one-shot and ledger-gated: serialize concurrent calls in this process so the
+        // second caller re-reads the ledger after the first commits and skips already-applied seeds.
+        await _applyGate.WaitAsync(ct);
+        try
+        {
+            return await ApplyCoreAsync(request, ct);
+        }
+        finally
+        {
+            _applyGate.Release();
+        }
+    }
+
+    private async Task<ApplyResult> ApplyCoreAsync(ApplyRequest request, CancellationToken ct)
     {
         await Validation.EnsureWritableAsync(_store, _options, ct);
         var load = SeedLoader.LoadDirectory(_options.SeedsDirectory);
@@ -156,21 +172,32 @@ public sealed class SeedEngine
         var pending = load.Seeds.Count(seed => !historyIds.Contains(seed.Id));
 
         var mismatches = new List<ChecksumMismatch>();
+        var missingSeedFiles = new List<string>();
         foreach (var row in history.Where(row => row.Status == SeedStatuses.Applied))
         {
-            if (seeds.TryGetValue(row.SeedId, out var seed) && !string.Equals(seed.Checksum, row.Checksum, StringComparison.Ordinal))
+            if (!seeds.TryGetValue(row.SeedId, out var seed))
+            {
+                missingSeedFiles.Add(row.SeedId);
+                continue;
+            }
+
+            if (!string.Equals(seed.Checksum, row.Checksum, StringComparison.Ordinal))
             {
                 mismatches.Add(new ChecksumMismatch(row.SeedId, row.Checksum, seed.Checksum));
             }
         }
 
+        var seedErrors = load.Errors
+            .Select(error => $"{Path.GetFileName(error.FilePath)}: {error.Code}: {error.Message}")
+            .ToList();
         var drift = request.IncludeDrift ? await ComputeDriftAsync(history, schema, ct) : new List<DriftEntry>();
         var lastApply = history
             .Where(row => row.Status == SeedStatuses.Applied)
             .OrderByDescending(row => row.AppliedUtc ?? DateTimeOffset.MinValue)
             .ThenBy(row => row.SeedId, StringComparer.Ordinal)
             .FirstOrDefault();
-        return new StatusResult(new StatusTotals(applied, pending, failed), mismatches, drift, lastApply);
+        return new StatusResult(
+            new StatusTotals(applied, pending, failed), mismatches, drift, lastApply, missingSeedFiles, seedErrors);
     }
 
     internal async Task<List<DriftEntry>> ComputeDriftAsync(IReadOnlyList<SeedHistoryRecord> history, ContentSchema schema, CancellationToken ct)

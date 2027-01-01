@@ -38,6 +38,18 @@ TMP = REPO / "evals" / "harness" / "tmp" / "demo-record"
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07|\x1b[()][A-Za-z0-9]")
 
 
+def _detect_version() -> str:
+    """Version comes from the git tag (MinVer); fall back to a sensible default outside git."""
+    try:
+        tag = subprocess.check_output(["git", "describe", "--tags", "--abbrev=0"], cwd=REPO, text=True).strip()
+        return tag[1:] if tag.startswith("v") else tag
+    except Exception:
+        return "0.1.0-beta.2"
+
+
+VERSION = os.environ.get("DEMO_VERSION") or _detect_version()
+
+
 # ----------------------------- command capture -----------------------------
 
 def decode(data: bytes) -> str:
@@ -98,7 +110,7 @@ def resolve_tool() -> Path:
             return candidate
     raise SystemExit(
         "Packed tool not found at ./tools. Run: dotnet pack -c Release -o nupkg && "
-        "dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version 0.1.0-beta"
+        f"dotnet tool install --tool-path ./tools --add-source ./nupkg SeedCopilot.Mcp --version {VERSION}"
     )
 
 
@@ -525,7 +537,10 @@ def capture_segments() -> tuple[list[dict], dict]:
         check(bool(summary_lines), "dotnet test produced no summary lines")
         passed = sum(int(re.search(r"Passed:\s+(\d+)", line).group(1)) for line in summary_lines)
         failed = sum(int(re.search(r"Failed:\s+(\d+)", line).group(1)) for line in summary_lines)
-        check(failed == 0 and passed == 137 and len(summary_lines) == 3, f"expected 137 passing tests in 3 projects, got passed={passed}, failed={failed}, lines={len(summary_lines)}")
+        check(
+            failed == 0 and passed >= 100 and len(summary_lines) == 3,
+            f"expected all tests passing in 3 projects (>=100), got passed={passed}, failed={failed}, lines={len(summary_lines)}",
+        )
         summary["tests_total"] = passed
         add(
             "7. Proof", f"dotnet test: {passed} passed, 0 failed",
@@ -771,7 +786,7 @@ def draw_intro(draw: ImageDraw.ImageDraw, seconds: float) -> None:
     draw.text((124, 326), "One-shot, ledger-tracked content seeds over MCP", font=mono(39), fill=ACCENT)
     draw.text((124, 396), "A five-minute terminal demo — real tool output, no fabricated frames", font=mono(28), fill=DIM)
     bullets = [
-        ("Packed", "SeedCopilot.Mcp 0.1.0-beta dotnet tool, installed from the local .nupkg"),
+        ("Packed", f"SeedCopilot.Mcp {VERSION} dotnet tool, installed from the local .nupkg"),
         ("Live", f"OpenCode v2.7.0 headless · Fireworks AI {MODEL_DISPLAY}"),
         ("Fresh", "demo/site.db + committed content-seeds/"),
         ("Story", "Tool surface → dry run → deploy → verify → re-run → drift → refusals → proof"),
@@ -872,7 +887,7 @@ def write_transcript(segments: list[dict], media: dict, summary: dict) -> None:
         "It is a captioned, rendered terminal-session recording of real captured command/OpenCode output made by `scripts/record_demo.py` — not a desktop/TUI screen capture and it has no audio. "
         "Outputs are verbatim apart from line-ending/ANSI normalization, line wrapping and typing animation; structured MCP errors are pretty-printed for readability.",
         "",
-        f"Environment: Windows, .NET SDK `{summary['dotnet']}`, Python {summary['python']} + Pillow + imageio-ffmpeg, Node {summary['node']}; packed `SeedCopilot.Mcp` 0.1.0-beta installed from the local `nupkg/` at `./tools`; "
+        f"Environment: Windows, .NET SDK `{summary['dotnet']}`, Python {summary['python']} + Pillow + imageio-ffmpeg, Node {summary['node']}; packed `SeedCopilot.Mcp` {VERSION} installed from the local `nupkg/` at `./tools`; "
         f"OpenCode v2.7.0 (`opencode run --standalone --format json`) with Fireworks AI `{MODEL}`; fresh `demo/site.db` from the Release demo seeder; committed `content-seeds/`.",
         "",
         "Harness notes:",

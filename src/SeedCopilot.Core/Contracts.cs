@@ -31,7 +31,9 @@ public sealed record StatusResult(
     StatusTotals Totals,
     IReadOnlyList<ChecksumMismatch> ChecksumMismatches,
     IReadOnlyList<DriftEntry> Drift,
-    SeedHistoryRecord? LastApply);
+    SeedHistoryRecord? LastApply,
+    IReadOnlyList<string> MissingSeedFiles,
+    IReadOnlyList<string> SeedErrors);
 
 public sealed record StatusTotals(int Applied, int Pending, int Failed);
 

@@ -17,7 +17,7 @@ function check(failures, condition, message) {
 }
 
 function slugify(name) {
-  return String(name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'node';
+  return String(name).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'node';
 }
 
 function bannerSeedDoc({

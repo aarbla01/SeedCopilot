@@ -8,7 +8,7 @@ public static class PathTools
     {
         var builder = new StringBuilder(name.Length);
         var pendingDash = false;
-        foreach (var character in name)
+        foreach (var character in name.Normalize(NormalizationForm.FormC))
         {
             if (char.IsLetterOrDigit(character))
             {

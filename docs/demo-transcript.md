@@ -4,6 +4,8 @@ Recording file: `demo/seedcopilot-demo.mp4` (gitignored; 1920x1080, 15 fps, H.26
 
 Environment: Windows, .NET SDK `10.0.404`, Python 3.12.4 + Pillow + imageio-ffmpeg, Node v24.15.0; packed `SeedCopilot.Mcp` 0.1.0-beta installed from the local `nupkg/` at `./tools`; OpenCode v2.7.0 (`opencode run --standalone --format json`) with Fireworks AI `fireworks-ai/accounts/fireworks/models/hy4p1-flash`; fresh `demo/site.db` from the Release demo seeder; committed `content-seeds/`.
 
+Recording note: this recording was captured when the package version was 0.1.0-beta and the deterministic suite had 137 tests; the current release is 0.1.0-beta.2 and the suite currently has 150 tests (the transcript's captured output lines below remain verbatim from the recording).
+
 Harness notes:
 - Only the local `seedcopilot` MCP server is connected (`codemode: false`). Built-in shell/edit/web tools are denied in every recorded OpenCode run. To keep each scenario focused, the harness allowlists only the SeedCopilot tool(s) named in each note below; anything outside that list is unavailable to the model.
 - All OpenCode turns after the first dry run resume the same OpenCode session id. The readonly refusal is a fresh standalone OpenCode process using the same session with `SEEDCOPILOT_WRITE_MODE=readonly`; other OpenCode turns use `apply`.

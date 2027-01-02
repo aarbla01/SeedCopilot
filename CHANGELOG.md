@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Repository rulesets: `main` requires a pull request with the required `build-test-pack` check (strict, no bypass actors, no force-push or deletion); `v*` tags can only be created, updated or deleted by the repository admin role. `.github/workflows/release.yml` now also refuses to publish unless the release actor is the repository owner.
+- Repository security: GitHub secret scanning and push protection enabled (secrets are detected in the public repo and pushes containing recognized secrets are blocked).
 
 ### Fixed
 

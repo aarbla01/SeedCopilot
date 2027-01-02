@@ -126,6 +126,8 @@ Two active GitHub rulesets protect the release path:
 
 The release workflow adds a second gate: `.github/workflows/release.yml` refuses to run unless the release actor (`github.actor`) is the repository owner (`github.repository_owner`). Publishing uses NuGet Trusted Publishing through the protected `release` environment (OIDC, no stored NuGet key), and the default `GITHUB_TOKEN` workflow permissions are read-only. Keep repository collaborators limited to trusted people — creating a release requires write access, and the workflow gate rejects any release publisher other than the owner.
 
+GitHub **secret scanning** and **push protection** are enabled for this public repository: detected secrets raise secret-scanning alerts, and pushes containing provider-recognized secrets are blocked before they reach the repository (including from collaborators and automation tokens).
+
 ## Guardrails
 
 Read-only by default (`WRITE_MODE_READONLY`, SQLite opened `Mode=ReadOnly`); write-freeze switch; both `apply_seeds` and `scaffold_seed` are refused in readonly/frozen sessions (no files or store rows are written); doc-type allowlist; no delete/network/shell; scaffold id regex + canonical-path containment + atomic exclusive file creation; immutable applied seeds via SHA-256 checksum of canonical JSON; `seed_status`/`verify_release` flag deleted applied seed files (`missing_applied_seeds`) and invalid seed files; concurrent applies are serialized (`STORE_BUSY` for SQLite lock contention); adapter failures return a sanitized structured `INTERNAL_ERROR`; untrusted content fenced as JSON data; adapter contract seam for a future Umbraco 17 adapter.

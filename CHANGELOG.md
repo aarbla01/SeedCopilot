@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Repository rulesets: `main` requires a pull request with the required `build-test-pack` check (strict, no bypass actors, no force-push or deletion); `v*` tags can only be created, updated or deleted by the repository admin role. `.github/workflows/release.yml` now also refuses to publish unless the release actor is the repository owner.
+
 ### Fixed
 
 - GitHub Release notes for `v0.1.0-beta` and `v0.1.0-beta.2` re-set as clean UTF-8 (previous bodies were UTF-16LE written through a Windows PowerShell redirect); `.github/workflows/release.yml` now rejects NUL bytes / invalid UTF-8 in generated release notes before publishing.

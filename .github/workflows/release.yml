@@ -26,6 +26,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Require repository owner to publish a release
+        env:
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          if [ "$ACTOR" != "$OWNER" ]; then
+            echo "::error::Only the repository owner ($OWNER) can publish releases; $ACTOR is not allowed"
+            exit 1
+          fi
+
       - name: Validate release tag (v<semver>)
         id: tag
         run: |

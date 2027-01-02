@@ -29,6 +29,16 @@ public static class SeedRenderer
         return text[..length] + suffix;
     }
 
+    private static string ChecksumPrefix(string? checksum)
+    {
+        if (string.IsNullOrEmpty(checksum))
+        {
+            return string.Empty;
+        }
+
+        return checksum.Length >= 12 ? checksum[..12] : checksum;
+    }
+
     public static string FormatJsonFence(string json)
     {
         var longestRun = 0;
@@ -142,7 +152,7 @@ public static class SeedRenderer
             : $"Checksum mismatches: {result.ChecksumMismatches.Count}");
         foreach (var mismatch in result.ChecksumMismatches)
         {
-            builder.AppendLine($"- {mismatch.Id}: ledger {mismatch.LedgerChecksum[..12]} file {mismatch.FileChecksum[..12]}");
+            builder.AppendLine($"- {mismatch.Id}: ledger {ChecksumPrefix(mismatch.LedgerChecksum)} file {ChecksumPrefix(mismatch.FileChecksum)}");
         }
 
         builder.AppendLine(result.MissingSeedFiles.Count == 0

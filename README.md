@@ -117,6 +117,15 @@ To release:
 
 Setup is already in place for this repository (nuget.org Trusted Publishing policy for `aarbla01/SeedCopilot` + `release.yml` + environment `release`, and repository variable `NUGET_USER`). NuGet versions are immutable: every release needs a new tag/version.
 
+### Repository protections (release gateway)
+
+Two active GitHub rulesets protect the release path:
+
+- **`main` branch** (`Protect main`): changes must go through a pull request whose required `build-test-pack` check passes (strict: branch must be up to date); direct pushes, force-pushes and branch deletion are blocked, with no bypass actors (repository admins included). Work on a branch and open a PR.
+- **`v*` tags** (`Protect release tags`): creation, update, deletion and force-push are blocked for everyone except the repository admin role, so collaborators or agents with write access cannot create a release tag such as `v0.2.0`.
+
+The release workflow adds a second gate: `.github/workflows/release.yml` refuses to run unless the release actor (`github.actor`) is the repository owner (`github.repository_owner`). Publishing uses NuGet Trusted Publishing through the protected `release` environment (OIDC, no stored NuGet key), and the default `GITHUB_TOKEN` workflow permissions are read-only. Keep repository collaborators limited to trusted people — creating a release requires write access, and the workflow gate rejects any release publisher other than the owner.
+
 ## Guardrails
 
 Read-only by default (`WRITE_MODE_READONLY`, SQLite opened `Mode=ReadOnly`); write-freeze switch; both `apply_seeds` and `scaffold_seed` are refused in readonly/frozen sessions (no files or store rows are written); doc-type allowlist; no delete/network/shell; scaffold id regex + canonical-path containment + atomic exclusive file creation; immutable applied seeds via SHA-256 checksum of canonical JSON; `seed_status`/`verify_release` flag deleted applied seed files (`missing_applied_seeds`) and invalid seed files; concurrent applies are serialized (`STORE_BUSY` for SQLite lock contention); adapter failures return a sanitized structured `INTERNAL_ERROR`; untrusted content fenced as JSON data; adapter contract seam for a future Umbraco 17 adapter.
